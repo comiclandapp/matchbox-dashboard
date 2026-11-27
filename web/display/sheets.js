@@ -14,6 +14,7 @@
   var CLOCK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 
   var META = {
+    agents: { title: "Agent sessions", accent: "--mem", icon: GEAR },
     cpu: { title: "CPU", accent: "--cpu", icon: C.ICONS.cpu },
     gpu: { title: "GPU", accent: "--gpu", icon: C.ICONS.gpu },
     mem: { title: "Memory", accent: "--mem", icon: C.ICONS.mem },
@@ -45,7 +46,7 @@
     render();
     clearInterval(refreshTimer);
     if (METRIC[kind]) { fetchDetail(); refreshTimer = setInterval(fetchDetail, kind === "claude" ? 10000 : 2000); }
-    else if (kind === "clock") refreshTimer = setInterval(render, 1000);
+    else if (kind === "clock" || kind === "agents") refreshTimer = setInterval(render, 1000);
     poke();
   }
   function close() {
@@ -109,11 +110,11 @@
 
   function render() {
     if (!current) return;
-    var fn = { cpu: renderCPU, gpu: renderGPU, mem: renderMem, disk: renderDisk, net: renderNet, claude: renderClaude, clock: renderClock, forecast: renderForecast, qr: renderQR }[current];
+    var fn = { agents: function () { return window.AgentDesk ? window.AgentDesk.detail(args.runner) : ""; }, cpu: renderCPU, gpu: renderGPU, mem: renderMem, disk: renderDisk, net: renderNet, claude: renderClaude, clock: renderClock, forecast: renderForecast, qr: renderQR }[current];
     var html = fn();
     if (html != null) {
-      bodyEl.className = "sheet-body " + (current === "clock" ? "" : current === "forecast" ? "forecast" : current === "disk" ? "disk" : current === "qr" ? "qr" : "two");
-      bodyEl.innerHTML = html;
+      bodyEl.className = "sheet-body " + (current === "agents" ? "agents" : current === "clock" ? "" : current === "forecast" ? "forecast" : current === "disk" ? "disk" : current === "qr" ? "qr" : "two");
+      if (current !== "agents" || bodyEl.innerHTML !== html) bodyEl.innerHTML = html;
       if (current === "disk") drawDisk();
     }
     drawCharts();

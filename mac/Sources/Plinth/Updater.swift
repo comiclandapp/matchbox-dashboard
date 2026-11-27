@@ -34,7 +34,7 @@ final class Updater {
     /// The tablet app version bundled with this build (set by scripts/build.sh).
     static var bundledTabletVersion: String? { Bundle.main.object(forInfoDictionaryKey: "PlinthTabletVersion") as? String }
 
-    var autoCheck: Bool { ConfigStore.shared.bool("updates.check", true) }
+    var autoCheck: Bool { Bundle.main.bundleIdentifier != "com.plinth.agents.mac" && ConfigStore.shared.bool("updates.check", true) }
 
     func start() {
         // First look shortly after launch, then every 6 hours. GitHub allows 60 unauthenticated calls an hour.
@@ -57,6 +57,7 @@ final class Updater {
     /// Why this copy can't replace itself, if it can't.
     var cantInstallReason: String? {
         let path = Bundle.main.bundlePath
+        if Bundle.main.bundleIdentifier == "com.plinth.agents.mac" { return "This custom agent dashboard uses source builds; upstream releases would replace your changes." }
         guard path.hasSuffix(".app") else { return "This copy isn’t running from an app bundle." }
         if (try? URL(fileURLWithPath: path).resourceValues(forKeys: [.volumeIsReadOnlyKey]).volumeIsReadOnly) == true {
             return "The app is on a read-only disk. Move it to Applications first."

@@ -16,6 +16,7 @@ let package = Package(
                 .linkedFramework("ServiceManagement"),
                 .linkedFramework("AVFoundation"),
             ]
-        )
+        ),
+        .testTarget(name: "PlinthTests", dependencies: ["Plinth"])
     ]
 )

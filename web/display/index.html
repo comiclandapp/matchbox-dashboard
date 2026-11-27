@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#000000">
 <title>Matchbox Dashboard</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="agents.css">
 </head>
 <body class="day">
 <div id="backdrop"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
@@ -52,6 +53,14 @@
       <div class="sub" id="cl-sub">&nbsp;</div>
       <div class="bar"><div class="fill" id="cl-bar"></div></div>
     </div>
+  </section>
+
+  <section class="glass" id="agent-desk" hidden aria-label="Agent desk">
+    <div class="agent-heading"><div><div class="agent-eyebrow">YOUR LOCAL WORKFORCE</div><h1>Agent desk</h1></div><span id="agent-live">Connecting</span></div>
+    <div id="agent-attention" role="status"></div>
+    <div id="agent-rows"></div>
+    <div class="agent-recent"><div class="agent-eyebrow">LATEST RESULTS</div><div id="agent-results"></div></div>
+    <div id="agent-footnote">Local metadata · updates every 5 seconds</div>
   </section>
 
   <!-- RIGHT: clock + cycling info cards -->
@@ -103,6 +112,7 @@
 <div id="update-note" hidden><span class="un-ico">↑</span><span id="un-text"></span><button id="un-close" aria-label="Dismiss">×</button></div>
 <div id="screen-off"></div>
 <script src="palette.js"></script>
+<script src="agents.js"></script>
 <script src="app.js"></script>
 <script src="sheets.js"></script>
 </body>

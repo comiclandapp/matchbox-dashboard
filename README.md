@@ -2,6 +2,8 @@
 
 # Matchbox Dashboard
 
+**Agent desk customization:** Claude Code, Codex and DeepSeek activity, attention alerts and recent results. [Build and setup](docs/agent-desk.md).
+
 Turns an Android tablet into a live info screen that sits under or beside your Mac. A small menu bar app on the Mac does all the work; the tablet just shows the page.
 
 - **Left side:** live Mac metrics: CPU, GPU, memory, disk (capacity + I/O), network throughput and periodic speed tests. They take the left half, or the left quarter with *Compact metrics* on.

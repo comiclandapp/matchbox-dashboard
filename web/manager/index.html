@@ -18,6 +18,7 @@
     </div>
     <nav>
       <a href="#tablet" class="on"><span class="nico" style="background:#0a84ff">􀟜</span>Tablet</a>
+      <a href="#agents"><span class="nico" style="background:#30a58b"></span>Agent desk</a>
       <a href="#display"><span class="nico" style="background:#5e5ce6">􀏞</span>Display</a>
       <a href="#weather"><span class="nico" style="background:#32ade6">􀇕</span>Weather</a>
       <a href="#worldclock"><span class="nico" style="background:#8e8e93"></span>World Clock</a>
@@ -144,6 +145,14 @@
             <option value="-1">Not set</option><option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option>
             <option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option></select>
           <input type="time" class="field" data-key="claude.resetTime" data-lazy style="width:130px"></div>
+      </div>
+    </section>
+
+    <section id="agents">
+      <h1>Agent desk</h1>
+      <div class="group">
+        <div class="row"><div class="lbl">Show agent desk<div class="hint">Show Claude Code, Codex and DeepSeek activity, attention alerts and recent results in place of Mac metrics. Reads local metadata; prompts and tool arguments stay off the tablet.</div></div><label class="switch"><input type="checkbox" data-key="agents.enabled"><i></i></label></div>
+        <div class="row"><div class="lbl">Connect your agents<div class="hint">Claude Code and Codex logs are discovered automatically. Use scripts/agent-report.py for Claude hooks and any DeepSeek runner. “Observed” means activity was seen but task state is unavailable. “Stale” means no fresh report for two minutes. See docs/agent-desk.md in your checkout for setup.</div></div></div>
       </div>
     </section>
 

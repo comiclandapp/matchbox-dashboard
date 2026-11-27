@@ -73,6 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         ADBBridge.shared.onChange = { [weak self] in DispatchQueue.main.async { self?.refreshMenu() } }
         ADBBridge.shared.start()
         ClaudeUsage.shared.start()
+        AgentMonitor.shared.start()
         Updater.shared.onChange = { [weak self] in self?.refreshMenu() }
         Updater.shared.start()
         Presence.shared.onScreenSaverChange = { saver in
@@ -334,6 +335,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             ]
             if r.query["h"] != nil { body["h"] = s.history }
             if let c = ClaudeUsage.shared.summary { body["claude"] = c }
+            if ConfigStore.shared.bool("agents.enabled", true) { body["agents"] = AgentMonitor.shared.snapshot }
             // Lets the tablet show its "update available" note.
             var ver: [String: Any] = ["mac": appVersion]
             if let rel = Updater.shared.available { ver["update"] = rel.version }

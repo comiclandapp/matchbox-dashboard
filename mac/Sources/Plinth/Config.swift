@@ -56,6 +56,7 @@ final class ConfigStore {
       "speedTest": { "enabled": true, "intervalMinutes": 60 },
       "brightness": { "day": -1, "night": 0.2 },
       "screen": { "mode": "always", "timeoutMinutes": 10 },
+      "agents": { "enabled": true },
       "claude": { "enabled": false, "resetDay": -1, "resetTime": "09:00" },
       "adb": { "autoReverse": true, "autoLaunch": true, "anyDevice": false, "allowed": [], "path": "" }
     }

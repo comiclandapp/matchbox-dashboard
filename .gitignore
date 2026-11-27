@@ -6,3 +6,8 @@ mac/.build/
 local.properties
 android/app/build/
 *.iconset/
+
+__pycache__/
+
+.trail/cache/
+graft/.cache/
