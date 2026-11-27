@@ -47,32 +47,50 @@ The results strip shows the latest terminal state per session, not a complete
 turn history. Sessions expire after 24 hours. No cost or progress estimates are
 invented; the original Claude usage tile is available when Agent desk is disabled.
 
-## Claude Code hooks (optional, accurate attention/turn state)
+## Claude Code hooks
 
-Python 3 is required for the reporting helper. Merge the following hook entries
-into your Claude Code settings (project `.claude/settings.local.json`, or user
-`~/.claude/settings.json`). Preserve any existing hooks. Substitute the absolute
-path to your checkout if it differs. New sessions pick up the settings.
+Install the reporter into your Mac's application-support folder and merge its hooks
+into your user-level Claude settings:
 
-```json
-{
-  "hooks": {
-    "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "python3 /Users/tony/matchbox-dashboard/scripts/agent-report.py claude-hook"}]}],
-    "PreToolUse": [{"matcher": "*", "hooks": [{"type": "command", "command": "python3 /Users/tony/matchbox-dashboard/scripts/agent-report.py claude-hook"}]}],
-    "PostToolUse": [{"matcher": "*", "hooks": [{"type": "command", "command": "python3 /Users/tony/matchbox-dashboard/scripts/agent-report.py claude-hook"}]}],
-    "PermissionRequest": [{"matcher": "*", "hooks": [{"type": "command", "command": "python3 /Users/tony/matchbox-dashboard/scripts/agent-report.py claude-hook"}]}],
-    "Notification": [{"matcher": "permission_prompt|idle_prompt|elicitation_dialog", "hooks": [{"type": "command", "command": "python3 /Users/tony/matchbox-dashboard/scripts/agent-report.py claude-hook"}]}],
-    "Stop": [{"hooks": [{"type": "command", "command": "python3 /Users/tony/matchbox-dashboard/scripts/agent-report.py claude-hook"}]}],
-    "StopFailure": [{"hooks": [{"type": "command", "command": "python3 /Users/tony/matchbox-dashboard/scripts/agent-report.py claude-hook"}]}],
-    "SessionEnd": [{"hooks": [{"type": "command", "command": "python3 /Users/tony/matchbox-dashboard/scripts/agent-report.py claude-hook"}]}]
-  }
-}
+```sh
+python3 scripts/agent-report.py install-claude-hooks
 ```
 
-Hook names and payloads follow the [Claude Code hooks reference](https://code.claude.com/docs/en/hooks).
+The installer preserves all existing hooks and other settings, saves a private
+backup before changing settings, and can be rerun without duplicating entries.
+The installed reporter lives at
+`~/Library/Application Support/Plinth/tools/agent-report.py`; hooks use an absolute
+Python path and shell-quoted paths, so they do not depend on your checkout's
+location or the worker's PATH. Reinstall after updating the reporter.
 
-The helper reads only allowlisted metadata from hook stdin. Dashboard write failures
-never fail the hook. Hook reports do not prevent or approve any tool action.
+To remove only Matchbox's entries while retaining your other hooks:
+
+```sh
+python3 scripts/agent-report.py uninstall-claude-hooks
+```
+
+New Claude Code sessions load the hooks. An existing session may need its hook
+configuration reloaded or to be resumed in a fresh process. Project-level settings
+can disable hooks; the installer does not change those settings or enable globally
+disabled hooks.
+
+The reporter handles prompt submission, tool start/result, permission requests,
+user questions, turn completion/failure and session end. A failed tool call is
+still a working turn because the agent may recover; only a turn failure becomes
+Failed. Routine idle notifications do not create attention alerts. Hook commands
+emit no decisions or context, and never approve or deny tools. Each has a three-second
+timeout; reporter input is bounded at 4 MiB, and malformed input/write failures are
+ignored rather than blocking the agent.
+
+Only allowlisted event metadata is copied. Prompt text, tool arguments/results,
+notification text and transcripts stay out of reports. A newer transcript append
+cannot erase an explicit permission/completion signal for the same Claude turn.
+A newer actual user prompt supersedes an older turn's report; tool-result messages
+are not mistaken for user prompts. Running-state freshness may advance with
+same-turn activity, while waiting/completion timestamps retain their event time.
+
+Hook names and payloads follow the
+[Claude Code hooks reference](https://code.claude.com/docs/en/hooks).
 
 ## DeepSeek and other command runners
 

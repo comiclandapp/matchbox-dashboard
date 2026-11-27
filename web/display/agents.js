@@ -22,7 +22,7 @@
   function row(runner, all, now) {
     var sessions = all.filter(function (s) { return belongs(s, runner); });
     // Prefer an actionable session, then work in progress, then the newest observation.
-    function rank(s) { var st = effective(s, now); return st === "waiting" || st === "failed" ? 0 : st === "running" ? 1 : 2; }
+    function rank(s) { var st = effective(s, now); return st === "waiting" || st === "failed" || (st === "stale" && s.reportedState === "waiting") ? 0 : st === "running" ? 1 : 2; }
     sessions.sort(function (a, b) { return rank(a) - rank(b) || b.updatedAt - a.updatedAt; });
     var s = sessions[0], state = s ? effective(s, now) : "unknown";
     var project = s ? (s.project || "Local session") : "No recent session";

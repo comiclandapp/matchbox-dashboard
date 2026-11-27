@@ -33,6 +33,40 @@ final class AgentMonitorTests: XCTestCase {
         XCTAssertFalse(text.contains("secret"))
     }
 
+    func testExplicitClaudeStateSurvivesNewerLogActivity() {
+        let log = AgentSession(id: "s", runner: "claude", model: "deepseek-flash", updatedAt: 201, lastPromptAt: 100)
+        for state in ["waiting", "completed", "failed"] {
+            let report = AgentSession(id: "s", runner: "claude", state: state, source: "report", updatedAt: 200)
+            let merged = AgentMonitor.merge(report: report, log: log)
+            XCTAssertEqual(merged.state, state)
+            XCTAssertEqual(merged.model, "deepseek-flash")
+            XCTAssertEqual(merged.updatedAt, 200)
+        }
+        let running = AgentSession(id: "s", runner: "claude", state: "running", source: "report", updatedAt: 200)
+        XCTAssertEqual(AgentMonitor.merge(report: running, log: log).updatedAt, 201)
+    }
+
+    func testNewPromptSupersedesOldLifecycleReport() {
+        let report = AgentSession(id: "s", runner: "claude", state: "completed", source: "report", updatedAt: 200)
+        let nextTurn = AgentSession(id: "s", runner: "claude", updatedAt: 210, lastPromptAt: 205)
+        XCTAssertEqual(AgentMonitor.merge(report: report, log: nextTurn).state, "observed")
+        let unknownTurn = AgentSession(id: "s", runner: "claude", updatedAt: 210)
+        XCTAssertEqual(AgentMonitor.merge(report: report, log: unknownTurn).state, "observed")
+        let submitted = AgentSession(id: "s", runner: "claude", state: "running", source: "report", updatedAt: 204.9, event: "UserPromptSubmit")
+        XCTAssertEqual(AgentMonitor.merge(report: submitted, log: nextTurn).state, "running")
+    }
+
+    func testToolResultsAreNotNewUserPrompts() {
+        let m = AgentMonitor()
+        var s = AgentSession(id: "s", runner: "claude")
+        m.apply(["type": "user", "timestamp": "2026-11-27T12:00:00Z", "message": ["content": "private user prompt"]], to: &s)
+        let promptAt = s.lastPromptAt
+        XCTAssertGreaterThan(promptAt, 0)
+        m.apply(["type": "user", "timestamp": "2026-11-27T12:00:10Z", "message": ["content": [["type": "tool_result", "content": "private tool output"]]]], to: &s)
+        XCTAssertEqual(s.lastPromptAt, promptAt)
+        XCTAssertFalse(String(describing: s.payload(now: s.updatedAt)).contains("private"))
+    }
+
     func testReportValidation() {
         var j: [String: Any] = ["id": "one", "runner": "deepseek", "state": "waiting", "updatedAt": 100.0, "project": "/secret/repo"]
         XCTAssertEqual(AgentMonitor.report(j, now: 100)?.project, "repo")

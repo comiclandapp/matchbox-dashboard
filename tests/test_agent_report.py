@@ -24,6 +24,8 @@ class ReportTests(unittest.TestCase):
             self.assertEqual(last["startedAt"], 130)
             self.assertEqual(last["project"], "repo")
             self.assertEqual(len(list(root.iterdir())), 1)
+            reporter.report("deepseek", "../../escape", "running", root=root, now=140, event="UserPromptSubmit")
+            self.assertEqual(json.loads(next(root.glob("*.json")).read_text())["startedAt"], 140)
 
     def test_hook_uses_allowlisted_metadata_only(self):
         with patch.object(reporter, "report") as emit:
@@ -34,6 +36,54 @@ class ReportTests(unittest.TestCase):
             emit.reset_mock()
             reporter.hook(dict(hook_event_name="Notification", notification_type="unrelated", session_id="s"))
             emit.assert_not_called()
+
+    def test_hook_question_and_tool_failure_are_not_task_success(self):
+        with patch.object(reporter, "report") as emit:
+            reporter.hook(dict(hook_event_name="PreToolUse", session_id="s", tool_name="AskUserQuestion"))
+            self.assertEqual(emit.call_args.args[2], "waiting")
+            reporter.hook(dict(hook_event_name="PostToolUseFailure", session_id="s", error="SECRET"))
+            self.assertEqual(emit.call_args.args[2], "running")
+            self.assertNotIn("SECRET", str(emit.call_args))
+            emit.reset_mock()
+            reporter.hook(dict(hook_event_name="Notification", notification_type="idle_prompt", session_id="s"))
+            emit.assert_not_called()
+            reporter.hook(["invalid input"])
+            emit.assert_not_called()
+
+    def test_install_preserves_existing_hooks_and_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            settings = Path(directory) / "settings.json"
+            tools = Path(directory) / "support tools"
+            original = {"env": {"EXAMPLE": "private"}, "permissions": {"allow": ["Read"]},
+                        "hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "existing-check"}]}]}}
+            settings.write_text(json.dumps(original))
+            backup, changed = reporter.configure_hooks(settings, tools)
+            self.assertTrue(changed)
+            self.assertEqual(json.loads(backup.read_text()), original)
+            installed = json.loads(settings.read_text())
+            self.assertEqual(installed["env"], original["env"])
+            self.assertEqual(installed["permissions"], original["permissions"])
+            self.assertEqual(installed["hooks"]["PreToolUse"][0], original["hooks"]["PreToolUse"][0])
+            self.assertTrue((tools / "agent-report.py").exists())
+            self.assertEqual(backup.stat().st_mode & 0o777, 0o600)
+            backup2, changed2 = reporter.configure_hooks(settings, tools)
+            self.assertFalse(changed2)
+            self.assertIsNone(backup2)
+            self.assertEqual(json.loads(settings.read_text()), installed)
+            reporter.configure_hooks(settings, tools, uninstall=True)
+            self.assertEqual(json.loads(settings.read_text()), original)
+
+    def test_disabled_or_invalid_settings_are_not_modified(self):
+        with tempfile.TemporaryDirectory() as directory:
+            settings = Path(directory) / "settings.json"
+            tools = Path(directory) / "tools"
+            for config in [{"disableAllHooks": True}, {"hooks": {"Stop": "invalid"}}]:
+                text = json.dumps(config)
+                settings.write_text(text)
+                with self.assertRaises(ValueError):
+                    reporter.configure_hooks(settings, tools)
+                self.assertEqual(settings.read_text(), text)
+                self.assertFalse(tools.exists())
 
     def test_wrapper_propagates_failure(self):
         from argparse import Namespace

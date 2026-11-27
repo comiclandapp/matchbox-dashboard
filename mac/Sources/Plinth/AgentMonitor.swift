@@ -12,6 +12,8 @@ struct AgentSession {
     var source = "log"
     var updatedAt: Double = 0
     var startedAt: Double = 0
+    var lastPromptAt: Double = 0
+    var event = ""
 
     func payload(now: Double) -> [String: Any] {
         // Silence is not evidence that an agent is still working (or that it finished).
@@ -83,6 +85,13 @@ final class AgentMonitor {
             s.id = j["sessionId"] as? String ?? s.id
             if let cwd = j["cwd"] as? String { s.project = (cwd as NSString).lastPathComponent }
             if let m = j["message"] as? [String: Any], let model = m["model"] as? String, !model.hasPrefix("<") { s.model = model }
+            if type == "user", j["isMeta"] as? Bool != true, j["isSidechain"] as? Bool != true,
+               let message = j["message"] as? [String: Any] {
+                let blocks = message["content"] as? [[String: Any]] ?? []
+                if !blocks.contains(where: { $0["type"] as? String == "tool_result" }) {
+                    s.lastPromptAt = max(s.lastPromptAt, at)
+                }
+            }
             s.updatedAt = max(s.updatedAt, at)
             s.state = "observed"; s.task = "Activity detected · status unavailable"
         }
@@ -142,18 +151,14 @@ final class AgentMonitor {
             }
         }
         logs = logs.filter { seen.contains($0.key) }
-        // Explicit reports supersede inferred log status only when at least as fresh.
+        // Log activity cannot erase an explicit Claude lifecycle signal for the same turn.
         let reportRoot = home.appendingPathComponent("Library/Application Support/Plinth/agents")
         for url in ((try? fm.contentsOfDirectory(at: reportRoot, includingPropertiesForKeys: nil)) ?? []).filter({ $0.pathExtension == "json" }).prefix(256) {
             guard let data = try? Data(contentsOf: url), data.count <= 16384,
                   let j = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
                   let s = Self.report(j, now: now) else { continue }
             let key = s.runner + ":" + s.id
-            if sessions[key] == nil || sessions[key]!.updatedAt <= s.updatedAt {
-                var merged = s
-                if merged.model.isEmpty { merged.model = sessions[key]?.model ?? "" }
-                sessions[key] = merged
-            }
+            sessions[key] = Self.merge(report: s, log: sessions[key])
         }
         let ordered = sessions.values.sorted {
             let a = ["waiting", "failed"].contains($0.state) && now - $0.updatedAt <= 120
@@ -167,6 +172,22 @@ final class AgentMonitor {
         lock.lock(); cache = payload; lock.unlock()
     }
 
+    static func merge(report: AgentSession, log: AgentSession?) -> AgentSession {
+        guard let log else { return report }
+        var merged = report
+        if merged.model.isEmpty || log.updatedAt > report.updatedAt {
+            if !log.model.isEmpty { merged.model = log.model }
+        }
+        if log.updatedAt <= report.updatedAt { return merged }
+        // UserPromptSubmit can precede the corresponding transcript append by a few milliseconds.
+        let tolerance = report.event == "UserPromptSubmit" ? 2.0 : 0
+        guard log.runner == "claude", log.lastPromptAt <= report.updatedAt + tolerance else { return log }
+        // A cold-start tail can omit the next user prompt: don't carry an old terminal state into an unknown turn.
+        guard log.lastPromptAt > 0 || log.updatedAt - report.updatedAt <= 2 else { return log }
+        if report.state == "running" { merged.updatedAt = log.updatedAt }
+        return merged
+    }
+
     static func report(_ j: [String: Any], now: Double) -> AgentSession? {
         guard let id = j["id"] as? String, !id.isEmpty, id.count <= 200,
               let runner = j["runner"] as? String, ["claude", "codex", "deepseek"].contains(runner),
@@ -176,6 +197,6 @@ final class AgentMonitor {
         let start = j["startedAt"] as? Double ?? at
         return AgentSession(id: id, runner: runner, model: text("model"), project: (text("project") as NSString).lastPathComponent,
                             task: text("task", "Agent activity"), state: state, source: "report",
-                            updatedAt: at, startedAt: start.isFinite ? min(start, at) : at)
+                            updatedAt: at, startedAt: start.isFinite ? min(start, at) : at, event: text("event"))
     }
 }
