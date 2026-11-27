@@ -7,6 +7,7 @@
 <title>Matchbox Dashboard</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="agents.css">
+<link rel="stylesheet" href="board.css">
 </head>
 <body class="day">
 <div id="backdrop"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
@@ -74,6 +75,13 @@
       <div class="glance tappable" id="glance"></div>
       <div class="conn" id="conn">Reconnecting to Mac…</div>
     </div>
+    <section class="glass" id="task-board" hidden aria-label="Task board">
+      <div class="board-heading"><div><div class="agent-eyebrow">COMICLAND WORKSPACE</div><h2>Task board</h2></div><button id="board-refresh" type="button" aria-label="Refresh board view">↻</button></div>
+      <div id="board-tabs" role="group" aria-label="Task status"></div>
+      <div id="board-message" role="status"></div>
+      <div id="board-tasks"></div>
+      <div id="board-footnote"></div>
+    </section>
     <div class="glass" id="card">
       <div class="card-head">
         <span class="chip" id="card-chip"></span>
@@ -113,6 +121,7 @@
 <div id="screen-off"></div>
 <script src="palette.js"></script>
 <script src="agents.js"></script>
+<script src="board.js"></script>
 <script src="app.js"></script>
 <script src="sheets.js"></script>
 </body>

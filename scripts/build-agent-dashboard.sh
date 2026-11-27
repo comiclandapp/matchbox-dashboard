@@ -5,7 +5,9 @@ ROOT="${0:A:h:h}"
 APP="$ROOT/build/Matchbox Agent Dashboard.app"
 swift build --package-path "$ROOT/mac" -c release
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$ROOT/mac/.build/release/Plinth" "$APP/Contents/MacOS/Matchbox Agent Dashboard"
+# Replace the inode instead of truncating a signed executable that may still be running.
+cp "$ROOT/mac/.build/release/Plinth" "$APP/Contents/MacOS/.Matchbox Agent Dashboard.new"
+mv -f "$APP/Contents/MacOS/.Matchbox Agent Dashboard.new" "$APP/Contents/MacOS/Matchbox Agent Dashboard"
 rsync -a --delete "$ROOT/web/" "$APP/Contents/Resources/web/"
 mkdir -p "$APP/Contents/Resources/tools"
 cp "$ROOT/scripts/agent-report.py" "$APP/Contents/Resources/tools/agent-report.py"

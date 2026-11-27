@@ -74,6 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         ADBBridge.shared.start()
         ClaudeUsage.shared.start()
         AgentMonitor.shared.start()
+        TaskBoard.shared.start()
         Updater.shared.onChange = { [weak self] in self?.refreshMenu() }
         Updater.shared.start()
         Presence.shared.onScreenSaverChange = { saver in
@@ -336,12 +337,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if r.query["h"] != nil { body["h"] = s.history }
             if let c = ClaudeUsage.shared.summary { body["claude"] = c }
             if ConfigStore.shared.bool("agents.enabled", true) { body["agents"] = AgentMonitor.shared.snapshot }
+            body["boardEnabled"] = ConfigStore.shared.bool("board.enabled", false)
             // Lets the tablet show its "update available" note.
             var ver: [String: Any] = ["mac": appVersion]
             if let rel = Updater.shared.available { ver["update"] = rel.version }
             if let t = Updater.bundledTabletVersion { ver["tablet"] = t }
             body["version"] = ver
             return .json(body)
+
+        case ("GET", "/api/board"):
+            guard ConfigStore.shared.bool("board.enabled", false) else { return .json(["disabled": true]) }
+            return .json(TaskBoard.shared.snapshot)
 
         case ("GET", "/api/feeds"):
             return .json(feedsPayload())
@@ -415,6 +421,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             var c = ConfigStore.shared.snapshot
             if (c["deviceName"] as? String ?? "").isEmpty { c["deviceName"] = Host.current().localizedName ?? "Mac mini" }
             c["_rev"] = ConfigStore.shared.revision
+            if !r.isLoopback, var board = c["board"] as? [String: Any] {
+                board.removeValue(forKey: "credentialsFile"); c["board"] = board
+            }
             // The Steam Web API key never leaves the Mac; the manager only learns whether one is saved.
             if var st = c["steam"] as? [String: Any] {
                 st["apiKeySet"] = !((st["apiKey"] as? String) ?? "").isEmpty; st["apiKey"] = ""; c["steam"] = st

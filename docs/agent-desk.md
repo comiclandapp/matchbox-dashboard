@@ -111,3 +111,29 @@ swift test --package-path mac
 python3 -m unittest discover -s tests -v
 node --check web/display/agents.js
 ```
+
+## ComicLand task board
+
+Enable **Manager → Agent desk → Show ComicLand task board** to replace the right-hand
+feed carousel with tasks while retaining the clock. The normal feed cards return
+when the board is disabled or the Mac enters away mode.
+
+The Mac reads `https://board.comicland.net/data.json` every minute and revalidates
+with the board's ETag. This is the canonical NAS service, not the older checked-in
+`website/dist/data.json` snapshot. Configure **Board login file** with the existing
+`~/comicland-coord/work/board-nas-login.txt` file. Its `Username: ` and `Password: `
+lines are read only by the Mac process. No credentials are written to config,
+returned by an API or passed to the tablet. The credential file path is omitted
+from config responses to other network devices. Redirects are rejected rather
+than forwarding authentication.
+
+The tablet shows In progress, Review, Blocked and To do, with owner and platform.
+Tap a task for branch and up to 1,800 characters of notes. Source counts include
+completed work; only active cards are sent to the tablet. The widget retains its
+last good tasks during a refresh failure and labels errors/stale data. The refresh
+button reloads the Mac's current snapshot; the remote service is polled once a
+minute. Task display is read-only and never edits the board or changes an agent's
+state based on task status.
+
+Additional verification: `node tests/test-task-board.cjs` and
+`node tests/test-agent-desk.cjs`.

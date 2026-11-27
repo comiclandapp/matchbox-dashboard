@@ -322,6 +322,7 @@
       renderUpdate(j.version);
       renderClaude(j.claude);
       if (window.AgentDesk) window.AgentDesk.render(j.agents);
+      if (window.BoardDesk) window.BoardDesk.enable(!!j.boardEnabled);
       if (j.m) {
         saveCache(false);
         renderMetrics(j.m);
@@ -330,6 +331,7 @@
     }).catch(function () {
       failures++;
       if (window.AgentDesk) window.AgentDesk.disconnected();
+      if (window.BoardDesk) window.BoardDesk.disconnected();
       if (failures >= 3) document.body.classList.add("offline");
       // Mac gone quiet for 20 s without saying goodbye (unplugged, crashed, slept before we heard): standby too.
       if (!standby && Date.now() - lastOkAt > 20000) enterStandby(presence === "awake" ? "unreachable" : presence);
