@@ -1,12 +1,31 @@
 # Agent desk
 
-The custom dashboard shows one row per active Claude Code, Codex and DeepSeek session
+ComicLand Workspace shows one row per active Claude Code, Codex and DeepSeek session
 in the right-hand panel below the clock, in place of the feed cards. It is always on
 in this build; there is no toggle. The clock stays above it, and the left half keeps
 the system metrics unless the ComicLand task board is on. The list scrolls when more
 sessions are running than fit, with the latest results pinned beneath it; a desk with
 no session keeps a quiet row. Tap any row to see that desk's recent sessions. Away
 mode shows the clock and its weather glance only.
+
+ComicLand Workspace is the product name in the manager and the menu. The bundle path
+and ID stay `Matchbox Agent Dashboard.app` / `com.plinth.agents.mac` so an existing
+install, the login item and the custom-build update guard keep working.
+
+## Brand and font
+
+The board eyebrow, **Task board**, **Agent desk** and the manager brand use Giraud
+Prototype 9, the current iOS brand face. The two faces were split from the iOS
+`giraud-study-cyrillic-prototype-9.ttc` collection into
+`web/fonts/giraud-p9-regular.ttf` and `web/fonts/giraud-p9-bold.ttf`. The Mac serves
+them from the web root, so they load whether or not the SF Pro setting is on. The rest
+of the display keeps SF Pro.
+
+The manager logo and favicon use `web/manager/icon.png`, and the Mac app icon uses
+`mac/AppIcon.icns` through `CFBundleIconFile`; both are made from ComicLand's 1024
+app icon, rounded and margined for macOS. The menu bar status item uses the same app
+icon instead of the old flame. The tablet's launcher icon is unchanged — the Fire
+kiosk never shows it.
 
 ## Lean build
 
@@ -185,5 +204,5 @@ minute. Task display is read-only and never edits the board or changes an agent'
 state based on task status.
 
 Additional verification: `node tests/test-task-board.cjs`,
-`node tests/test-agent-desk.cjs`, `node tests/test-lean-display.cjs` and
-`node tests/test-version.cjs`.
+`node tests/test-agent-desk.cjs`, `node tests/test-lean-display.cjs`,
+`node tests/test-version.cjs` and `node tests/test-brand-font.cjs`.

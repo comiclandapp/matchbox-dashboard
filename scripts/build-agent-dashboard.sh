@@ -37,15 +37,17 @@ mv -f "$APP/Contents/MacOS/.Matchbox Agent Dashboard.new" "$APP/Contents/MacOS/M
 rsync -a --delete "$ROOT/web/" "$APP/Contents/Resources/web/"
 # Without this the Mac's "Install App on Tablet" reports "Tablet APK not bundled with this build".
 cp "$ROOT/build/MatchboxDashboard.apk" "$APP/Contents/Resources/MatchboxDashboard.apk"
+cp "$ROOT/mac/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 mkdir -p "$APP/Contents/Resources/tools"
 cp "$ROOT/scripts/agent-report.py" "$APP/Contents/Resources/tools/agent-report.py"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleName</key><string>Matchbox Agent Dashboard</string>
+<key>CFBundleName</key><string>ComicLand Workspace</string>
 <key>CFBundleIdentifier</key><string>com.plinth.agents.mac</string>
 <key>CFBundleExecutable</key><string>Matchbox Agent Dashboard</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>$VERSION</string>
 <key>CFBundleVersion</key><string>$BUILD_NUMBER</string>

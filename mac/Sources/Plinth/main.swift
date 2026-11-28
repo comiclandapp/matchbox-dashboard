@@ -107,7 +107,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func startServer() {
         currentPort = ConfigStore.shared.int("port", 8787)
         currentLocalOnly = !ConfigStore.shared.bool("allowNetwork", true)
-        server.start(port: UInt16(currentPort), localOnly: currentLocalOnly, bonjourName: "Matchbox Dashboard on \(Host.current().localizedName ?? "Mac")")
+        server.start(port: UInt16(currentPort), localOnly: currentLocalOnly, bonjourName: "ComicLand Workspace on \(Host.current().localizedName ?? "Mac")")
     }
 
     // MARK: Menu bar
@@ -115,8 +115,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func buildMenu() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let b = statusItem.button {
-            b.image = NSImage(systemSymbolName: "flame", accessibilityDescription: "Matchbox Dashboard")
-                ?? NSImage(systemSymbolName: "display", accessibilityDescription: "Matchbox Dashboard")
+            if let icon = NSImage(named: NSImage.applicationIconName)?.copy() as? NSImage {
+                icon.size = NSSize(width: 18, height: 18)
+                icon.isTemplate = false
+                b.image = icon
+            } else {
+                b.image = NSImage(systemSymbolName: "flame", accessibilityDescription: "ComicLand Workspace")
+                    ?? NSImage(systemSymbolName: "display", accessibilityDescription: "ComicLand Workspace")
+            }
+            b.toolTip = "ComicLand Workspace"
         }
         menu.delegate = self
         for i in [serverInfoItem, tabletItem, themeItem] { i.isEnabled = false; menu.addItem(i) }
@@ -135,7 +142,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(updateItem)
         versionItem.isEnabled = false
         menu.addItem(versionItem)
-        menu.addItem(item("Quit Matchbox Dashboard", #selector(quit), "q"))
+        menu.addItem(item("Quit ComicLand Workspace", #selector(quit), "q"))
         statusItem.menu = menu
         refreshMenu()
     }
@@ -190,7 +197,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 if Updater.shared.available != nil { self.confirmUpdate(); return }
                 let a = NSAlert()
                 a.messageText = ok ? "You’re up to date" : "Couldn’t check for updates"
-                a.informativeText = ok ? "Matchbox Dashboard \(appVersion) is the latest version."
+                a.informativeText = ok ? "ComicLand Workspace \(appVersionBuild) is the latest version."
                                        : (Updater.shared.status["error"] as? String ?? "Try again later.")
                 NSApp.activate(ignoringOtherApps: true); a.runModal()
             }
@@ -200,10 +207,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func confirmUpdate() {
         guard let rel = Updater.shared.available else { return }
         let a = NSAlert()
-        a.messageText = "Matchbox Dashboard \(rel.version) is available"
+        a.messageText = "ComicLand Workspace \(rel.version) is available"
         var notes = rel.notes.replacingOccurrences(of: "**", with: "").replacingOccurrences(of: "## ", with: "")
         if notes.count > 700 { notes = String(notes.prefix(700)) + "…" }
-        a.informativeText = "You have \(appVersion). The app will download the update, check it and relaunch.\n\n" + notes
+        a.informativeText = "You have \(appVersionBuild). The app will download the update, check it and relaunch.\n\n" + notes
         a.addButton(withTitle: "Install and Relaunch"); a.addButton(withTitle: "Later"); a.addButton(withTitle: "Release Notes")
         NSApp.activate(ignoringOtherApps: true)
         switch a.runModal() {
@@ -257,7 +264,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             else { try SMAppService.mainApp.register() }
         } catch {
             let a = NSAlert(); a.messageText = "Couldn’t change login item"
-            a.informativeText = "\(error.localizedDescription)\nMove Matchbox Dashboard.app to /Applications and try again."
+            a.informativeText = "\(error.localizedDescription)\nMove the app to /Applications and try again."
             a.runModal()
         }
         refreshMenu()
@@ -518,12 +525,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     /// Streams the Mac's own system font to the tablet so the type matches macOS exactly.
     func serveFont(_ name: String) -> HTTPResponse {
-        let allowed = ["SFNS.ttf", "SFNSRounded.ttf", "SFNSMono.ttf"]
-        guard allowed.contains(name), ConfigStore.shared.bool("useMacFont", true),
-              let data = FileManager.default.contents(atPath: "/System/Library/Fonts/\(name)") else {
-            return .text("Not found", status: 404)
+        let system = ["SFNS.ttf", "SFNSRounded.ttf", "SFNSMono.ttf"]
+        if system.contains(name) {
+            guard ConfigStore.shared.bool("useMacFont", true),
+                  let data = FileManager.default.contents(atPath: "/System/Library/Fonts/\(name)") else {
+                return .text("Not found", status: 404)
+            }
+            return HTTPResponse(status: 200, headers: ["Content-Type": "font/ttf", "Cache-Control": "max-age=604800"], body: data)
         }
-        return HTTPResponse(status: 200, headers: ["Content-Type": "font/ttf", "Cache-Control": "max-age=604800"], body: data)
+        // Giraud is a bundled web asset; the ComicLand headings need it whether
+        // or not the SF Pro setting is on.
+        if name.hasPrefix("giraud-p9-") { return serveStatic("/fonts/" + name) }
+        return .text("Not found", status: 404)
     }
 
     func serveStatic(_ path: String) -> HTTPResponse {

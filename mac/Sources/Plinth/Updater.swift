@@ -189,7 +189,7 @@ final class Updater {
         guard apps.count == 1 else { return fail("The download doesn’t contain the app.") }
         let newApp = out.appendingPathComponent(apps[0])
         let info = NSDictionary(contentsOf: newApp.appendingPathComponent("Contents/Info.plist")) as? [String: Any] ?? [:]
-        guard info["CFBundleIdentifier"] as? String == Bundle.main.bundleIdentifier else { return fail("The download isn’t Matchbox Dashboard.") }
+        guard info["CFBundleIdentifier"] as? String == Bundle.main.bundleIdentifier else { return fail("The download isn’t this app.") }
         guard info["CFBundleShortVersionString"] as? String == rel.version else { return fail("The download’s version doesn’t match the release.") }
         // exFAT and some unzip paths leave AppleDouble files behind, which break the signature.
         Self.run("/usr/bin/find", [newApp.path, "-name", "._*", "-delete"])

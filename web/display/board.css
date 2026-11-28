@@ -5,7 +5,8 @@ body.board-mode.compact:not(.standby) #stage { grid-template-columns: 1fr 1fr; }
 #task-board[hidden] { display: none; }
 body.board-mode #task-board { display: flex; flex-direction: column; min-height: 0; padding: 20px 22px 13px; min-width: 0; border-radius: 30px 26px 26px 30px; }
 .board-heading { display: flex; justify-content: space-between; align-items: center; flex: none; }
-.board-heading h2 { font-size: 30px; letter-spacing: -.025em; margin-top: 3px; }
+.board-heading h2 { font-family: "Giraud", var(--font); font-size: 30px; letter-spacing: -.025em; margin-top: 3px; }
+#task-board .agent-eyebrow { font-family: "Giraud", var(--font); }
 #board-refresh { background: var(--track); border: 0; color: var(--text-2); font-size: 26px; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; }
 #board-refresh:disabled { opacity: .4; }
 #board-tabs { display: flex; gap: 5px; margin: 15px 0 10px; flex: none; }

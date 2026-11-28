@@ -70,7 +70,7 @@
           setTimeout(function () { location.href = location.protocol + "//" + location.hostname + ":" + body.port + "/manager/"; }, 1500);
         }
       })
-      .catch(function () { $("#saved").textContent = "Couldn’t save — is Matchbox Dashboard running?"; });
+      .catch(function () { $("#saved").textContent = "Couldn’t save — is ComicLand Workspace running?"; });
   }
 
   function toast(msg) {
@@ -210,7 +210,7 @@
       if (list.some(function (x) { return x.did === a.did; })) { toast("@" + a.handle + " is already added"); return; }
       list.push(a); save("bluesky.accounts", list, true); renderBsky();
       $("#bs-add").value = ""; toast("Added " + a.name);
-    }).catch(function () { toast("Couldn’t reach Matchbox Dashboard"); })
+    }).catch(function () { toast("Couldn’t reach ComicLand Workspace"); })
       .then(function () { btn.disabled = false; btn.textContent = "Add Account"; });
   });
   $("#bs-add").addEventListener("keydown", function (e) { if (e.key === "Enter") $("#bs-add-btn").click(); });
@@ -238,7 +238,7 @@
       save("steam.profile", a.steamid, true);
       toast("Connected to " + a.name + "’s wishlist");
       setTimeout(renderSteam, 2500);
-    }).catch(function () { toast("Couldn’t reach Matchbox Dashboard"); })
+    }).catch(function () { toast("Couldn’t reach ComicLand Workspace"); })
       .then(function () { btn.disabled = false; btn.textContent = "Connect"; });
   });
   $("#st-profile").addEventListener("keydown", function (e) { if (e.key === "Enter") $("#st-btn").click(); });
@@ -453,7 +453,7 @@
     fetch("/api/youtube/resolve?q=" + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (c) {
       if (c.error) { toast(c.error); return; }
       if (addChannels([c])) { toast("Added " + c.title); $("#yt-add").value = ""; } else toast(c.title + " is already in the list");
-    }).catch(function () { toast("Couldn’t reach Matchbox Dashboard"); })
+    }).catch(function () { toast("Couldn’t reach ComicLand Workspace"); })
       .then(function () { btn.disabled = false; btn.textContent = "Add Channel"; });
   });
   $("#yt-add").addEventListener("keydown", function (e) { if (e.key === "Enter") $("#yt-add-btn").click(); });
@@ -702,7 +702,7 @@
     });
   });
   $("#reset").addEventListener("click", function () {
-    if (!confirm("Reset all Matchbox Dashboard settings to their defaults?")) return;
+    if (!confirm("Reset all ComicLand Workspace settings to their defaults?")) return;
     fetch("/api/config/reset", { method: "POST" }).then(function () { location.reload(); });
   });
 
@@ -758,7 +758,7 @@
           var d = ready[0];
           usb.innerHTML = '<span class="dot ' + (d.reversed ? "ok" : "warn") + '"></span>' + friendly(d.model) + " via USB";
           var seen = s.adb.tabletSeenAgo;
-          hint.textContent = d.appInstalled === false ? "Matchbox Dashboard isn’t installed on this tablet yet — click Install App on Tablet"
+          hint.textContent = d.appInstalled === false ? "ComicLand Workspace isn’t installed on this tablet yet — click Install App on Tablet"
                           : seen != null && seen < 10 ? "Display is live · port " + s.port + " forwarded over the cable"
                           : seen != null ? "Display last updated " + Math.round(seen) + " s ago" + (d.message ? " · " + d.message : "")
                           : d.reversed ? "Port " + s.port + " is forwarded over the cable" : (d.message || "Setting up port forwarding…");
@@ -783,7 +783,7 @@
         var ips = (s.addresses || []).map(function (a) { return "http://" + a.ip + ":" + s.port; });
         $("#wifi-url").textContent = s.localOnly ? "Disabled (USB only)" : (ips[0] || "No network");
         $("#adb-found").textContent = s.adb && s.adb.adbPath ? "Using " + s.adb.adbPath : "Not found";
-        $("#config-path").textContent = "Settings file: " + s.configPath + "  ·  Matchbox Dashboard " + (s.versionBuild || s.version);
+        $("#config-path").textContent = "Settings file: " + s.configPath + "  ·  ComicLand Workspace " + (s.versionBuild || s.version);
         $("#apk-link").style.display = s.apkBundled ? "" : "none";
         $$("[data-action=install]").forEach(function (b) { b.disabled = !s.apkBundled || !ready.length; });
         var msg = $("#action-msg");
@@ -801,7 +801,7 @@
         $("#brand-sub").textContent = m.host || "Info display manager";
         if (m.day) renderWallpaper(m.day.wallpaper);
       })
-      .catch(function () { $("#usb-status").textContent = "Matchbox Dashboard isn’t responding"; })
+      .catch(function () { $("#usb-status").textContent = "ComicLand Workspace isn’t responding"; })
       .then(function () { setTimeout(pollStatus, 2000); });
   }
 
@@ -851,7 +851,7 @@
     });
     $("[data-upd=check]").disabled = u.checking || busy;
     var pr = $("#upd-progress"); pr.hidden = u.phase !== "downloading"; $("i", pr).style.width = Math.round((u.progress || 0) * 100) + "%";
-    $("#upd-msg").textContent = u.phase === "failed" ? "⚠︎ " + (u.installError || "The update failed") : u.phase === "installing" ? "Matchbox Dashboard is relaunching. This page reloads when it’s back." : "";
+    $("#upd-msg").textContent = u.phase === "failed" ? "⚠︎ " + (u.installError || "The update failed") : u.phase === "installing" ? "ComicLand Workspace is relaunching. This page reloads when it’s back." : "";
     var box = $("#upd-notes-box");
     if (rel && rel.notes) {
       box.hidden = false;
@@ -863,7 +863,7 @@
     var ban = $("#upd-banner");
     ban.hidden = !(avail && (busy || u.phase === "failed" || dismissed !== rel.version));
     if (avail) {
-      $("#upd-title").textContent = "Matchbox Dashboard " + rel.version + " is available";
+      $("#upd-title").textContent = "ComicLand Workspace " + rel.version + " is available";
       $("#upd-sub").textContent = u.phase === "failed" ? "⚠︎ " + (u.installError || "The update failed")
                                 : u.cantInstall ? u.cantInstall : "You have version " + current + ". Installing takes a few seconds and reopens the app.";
       ban._v = rel.version;
@@ -871,7 +871,7 @@
   }
   function pollUpdate() {
     fetch("/api/update").then(function (r) { return r.json(); }).then(renderUpdate)
-      .catch(function () { if (updBusy) $("#upd-msg").textContent = "Matchbox Dashboard is relaunching…"; })
+      .catch(function () { if (updBusy) $("#upd-msg").textContent = "ComicLand Workspace is relaunching…"; })
       .then(function () { setTimeout(pollUpdate, updBusy ? 700 : 3000); });
   }
   function updAction(a) {

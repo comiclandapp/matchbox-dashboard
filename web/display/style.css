@@ -3,6 +3,9 @@
 
 @font-face { font-family: "Plinth SF"; src: url("/fonts/SFNS.ttf") format("truetype"); font-weight: 1 1000; font-display: swap; }
 @font-face { font-family: "Plinth SF Rounded"; src: url("/fonts/SFNSRounded.ttf") format("truetype"); font-weight: 1 1000; font-display: swap; }
+/* ComicLand's brand face, Giraud Prototype 9, split from the iOS .ttc collection. */
+@font-face { font-family: "Giraud"; src: url("/fonts/giraud-p9-regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Giraud"; src: url("/fonts/giraud-p9-bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
 
 :root {
   --font: "Plinth SF", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Amazon Ember", Roboto, "Helvetica Neue", sans-serif;

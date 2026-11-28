@@ -1,4 +1,4 @@
-/* Matchbox Dashboard display — runs inside the tablet app's WebView (or any browser). */
+/* ComicLand Workspace display — runs inside the tablet app's WebView (or any browser). */
 (function () {
   "use strict";
 
@@ -385,7 +385,7 @@
     locked: ["Mac is locked", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>'],
     sleeping: ["Mac is asleep", '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.5 3a8.5 8.5 0 1 0 6.4 14.1A7 7 0 0 1 14.5 3z"/></svg>'],
     loggedOut: ["Mac is logged out", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'],
-    quitting: ["Matchbox Dashboard isn’t running on the Mac", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg>'],
+    quitting: ["ComicLand Workspace isn’t running on the Mac", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg>'],
     unreachable: ["Can’t reach the Mac", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><path d="M3 3l18 18"/></svg>'],
   };
   function enterStandby(reason) {
@@ -610,7 +610,7 @@
     clearInterval(radarTimer);
     if (!slides.length) {
       $("card-chip").innerHTML = ""; $("card-chip").style.background = "transparent";
-      setText("card-title", "Matchbox Dashboard"); setText("card-sub", ""); $("dots").innerHTML = "";
+      setText("card-title", "ComicLand Workspace"); setText("card-sub", ""); $("dots").innerHTML = "";
       $("slide-a").innerHTML = '<div class="empty">Waiting for weather, scores<br>and headlines from your Mac…</div>';
       $("slide-a").className = "slide show"; $("slide-b").className = "slide";
       activeLayer = "a"; currentKey = null;
@@ -1209,7 +1209,7 @@
   function renderUpdate(v) {
     var mine = null, key = null, html = "";
     try { mine = host && host.version ? host.version() : null; } catch (e) {}
-    if (v && v.update) { key = "mac-" + v.update; html = "Matchbox Dashboard <b>" + esc(v.update) + "</b> is available · update from the menu bar on your Mac"; }
+    if (v && v.update) { key = "mac-" + v.update; html = "ComicLand Workspace <b>" + esc(v.update) + "</b> is available · update from the menu bar on your Mac"; }
     else if (v && v.tablet && mine && newer(v.tablet, mine)) { key = "tab-" + v.tablet; html = "Tablet app <b>" + esc(v.tablet) + "</b> is ready · choose Install App on Tablet on your Mac"; }
     var dismissed = null;
     try { dismissed = localStorage.getItem("plinth.updateDismissed"); } catch (e) {}

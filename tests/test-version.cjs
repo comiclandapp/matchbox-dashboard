@@ -19,7 +19,7 @@ assert.match(updater, /"versionBuild": Updater\.versionBuild/);
 const manager = fs.readFileSync('web/manager/manager.js', 'utf8');
 assert.match(manager, /var current = u\.versionBuild \|\| u\.current/);
 assert.ok(manager.includes('$("#ver-pill").textContent = current + (avail ? " · update" : "")'));
-assert.ok(manager.includes('$("#config-path").textContent = "Settings file: " + s.configPath + "  ·  Matchbox Dashboard " + (s.versionBuild || s.version)'));
+assert.ok(manager.includes('$("#config-path").textContent = "Settings file: " + s.configPath + "  ·  ComicLand Workspace " + (s.versionBuild || s.version)'));
 
 const main = fs.readFileSync('mac/Sources/Plinth/main.swift', 'utf8');
 assert.ok(main.includes('var appVersionBuild: String { Updater.versionBuild }'));

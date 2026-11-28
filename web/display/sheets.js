@@ -1,4 +1,4 @@
-/* Matchbox Dashboard display — tap-to-expand sheets: metric details, world clock and full forecast. */
+/* ComicLand Workspace display — tap-to-expand sheets: metric details, world clock and full forecast. */
 (function () {
   "use strict";
   var C = window.PlinthCore;
@@ -268,7 +268,7 @@
       var p = d.used ? Math.min(99, (d.scanned || 0) / d.used * 100) : 0;
       return bar + '<div class="dk-scan"><div class="big">' + Math.round(p) + '<span class="unit">%</span></div><div class="bar"><div class="fill" style="width:' + p.toFixed(1) + '%"></div></div>' +
         '<div class="note2">' + (d.volume ? "Measuring every folder on this drive. The first scan takes a minute or two; after that it reopens instantly." : "Loading…") + "</div>" +
-        (d.fullDiskAccess === false && vol && vol.root ? '<div class="note2">macOS may ask whether Matchbox Dashboard can read your Desktop, Documents and Downloads folders.</div>' : "") + "</div>";
+        (d.fullDiskAccess === false && vol && vol.root ? '<div class="note2">macOS may ask whether ComicLand Workspace can read your Desktop, Documents and Downloads folders.</div>' : "") + "</div>";
     }
     var n = d.node, items = diskItems(d), total = items.reduce(function (a, b) { return a + b.node.s; }, 0) || 1;
     var rows = items.map(function (it) {
@@ -278,7 +278,7 @@
         '<div class="dk-s">' + C.gb(c.s) + "<small>" + (pctv >= 1 ? Math.round(pctv) : pctv.toFixed(1)) + "%" + (c.f ? " · " + count(c.f) + " files" : "") + "</small></div></div>";
     }).join("");
     var foot = d.denied && d.fullDiskAccess === false && !d.path.length
-      ? '<div class="note2">' + d.denied + " protected folders were skipped. For a complete picture, add Matchbox Dashboard in System Settings › Privacy &amp; Security › Full Disk Access.</div>" : "";
+      ? '<div class="note2">' + d.denied + " protected folders were skipped. For a complete picture, add ComicLand Workspace in System Settings › Privacy &amp; Security › Full Disk Access.</div>" : "";
     return bar + '<div class="dk-main"><div class="dk-list">' + rows + foot + '</div><div class="dk-map"><canvas id="dk-canvas"></canvas></div></div>';
   }
 
