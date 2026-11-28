@@ -43,6 +43,8 @@ cd matchbox-dashboard
 
 The build looks for JDK 17 at `/opt/homebrew/opt/openjdk@17` (or `$JAVA_HOME_17`) and the Android SDK at `~/Library/Android/sdk` (or `$ANDROID_HOME`). The Mac app is signed ad hoc on your machine, so macOS doesn't block it.
 
+The tablet app is signed with `android/signing/matchbox-debug.jks`, which is committed with its password on purpose: it only signs a sideloaded kiosk shell, and signing every build with the same key is what lets a new APK replace the installed one instead of being rejected with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. Don't use it for anything you'd ship through a store, and don't rotate it casually — an APK signed by a different key has to be uninstalled first. The tablet only stores the address it last reached (`lastBase`), which it rediscovers over USB or Bonjour, so that costs one reconnection, not a setup.
+
 ## Tablet setup (once)
 
 1. Turn on Developer options on the tablet: **Settings › About tablet** → tap **Build number** 7×. The menu names vary by brand; on Amazon Fire it's **Settings › Device Options › About Fire Tablet** → tap **Serial Number** 7×.

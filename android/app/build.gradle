@@ -14,8 +14,22 @@ android {
         versionName '1.4'
     }
 
+    // Signing with the checked-in key is what lets scripts/build.sh's APK replace the
+    // installed app in place on the tablet. A machine-local debug keystore changes the
+    // certificate, and Android then refuses the update with INSTALL_FAILED_UPDATE_INCOMPATIBLE.
+    // The password is deliberately committed with the key: this signs a sideloaded kiosk
+    // shell, never a store release, and the repo is private.
+    signingConfigs {
+        debug {
+            storeFile rootProject.file('signing/matchbox-debug.jks')
+            storePassword 'matchboxdebug'
+            keyAlias 'matchbox'
+            keyPassword 'matchboxdebug'
+        }
+    }
+
     buildTypes {
-        debug { debuggable true }
+        debug { debuggable true; signingConfig signingConfigs.debug }
     }
 
     compileOptions {
