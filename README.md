@@ -58,6 +58,8 @@ After that, the display opens by itself whenever the tablet is plugged in or reb
 
 **Wi‑Fi instead of USB:** in the tablet's web browser, open `http://<mac-ip>:8787/download/MatchboxDashboard.apk` (the manager shows the address) and install it. Then long-press the top-left corner of the display to enter the address. The app also finds the Mac automatically via Bonjour.
 
+**Amazon's apps and ads on a Fire:** the dashboard declares the Android home role, so on a stock Android tablet it can be set as the launcher with `adb shell pm set-home-activity com.plinth.display/.MainActivity`. Fire OS 7.3.3.1 (PS7331/4463) refuses that switch and protects `com.amazon.firelauncher`, `com.amazon.kindle.kso` (Special Offers — the lock-screen and home ads), `com.amazon.venezia` (Appstore) and `com.amazon.csapp` (Customer Support): `pm` answers `Cannot disable a protected package` to disable, uninstall, force-stop and suspend alike, so they cannot be removed over adb. Keeping the display in the foreground is the practical answer — it holds the screen on, so the lock screen and its offers never appear, and the launcher's sponsored "Discover" row is only drawn if you press Home. Removing the offers outright is an Amazon account option (Remove Special Offers), and anything else needs root. A debloat tool can still turn off the unprotected apps, but an OTA update can bring them back.
+
 ## Notes
 
 - Over adb, the Mac only touches Amazon Fire tablets (model `KF…`) and devices you've chosen with **Use** in the manager. Phones, TV boxes and other Android devices connected to the Mac are left alone unless you turn on *Use any Android device*.
