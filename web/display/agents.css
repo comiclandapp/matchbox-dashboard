@@ -1,42 +1,43 @@
-/* Agent desk occupies the left half; clock and feed cards keep their familiar place. */
-body.agent-mode #metrics { display: none; }
-body.agent-mode #stage { grid-template-columns: 1fr 1fr; }
-body.agent-mode #agent-desk { display: flex; flex-direction: column; min-width: 0; padding: 21px 22px 14px; border-radius: 30px 26px 26px 30px; }
+/* Agent desk takes the panel below the clock; the ComicLand task board owns the left half. */
+body.agent-mode #card { display: none; }
+body.agent-mode #agent-desk { display: flex; flex-direction: column; min-width: 0; padding: 14px 20px 11px; border-radius: 26px 26px 30px 26px; }
 #agent-desk[hidden] { display: none; }
 .agent-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: relative; z-index: 1; }
 .agent-eyebrow { font-size: 11px; font-weight: 750; letter-spacing: .13em; color: var(--text-3); }
-.agent-heading h1 { font-size: 32px; letter-spacing: -.035em; margin-top: 3px; }
-#agent-live { font-size: 13px; color: var(--text-2); white-space: nowrap; }
-#agent-attention { margin: 12px 0 7px; border-radius: 10px; padding: 9px 12px; font-size: 14px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 0; }
+.agent-heading h1 { font-size: 25px; letter-spacing: -.035em; margin-top: 1px; }
+#agent-desk .agent-eyebrow { font-size: 10px; }
+#agent-live { font-size: 12px; color: var(--text-2); white-space: nowrap; }
+#agent-attention { margin: 8px 0 4px; border-radius: 9px; padding: 6px 10px; font-size: 12.5px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 0; }
 #agent-attention.all-clear { background: var(--track); color: var(--text-2); }
 #agent-attention.needs-you { background: #ffce69; color: #362500; }
-#agent-rows { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.agent-row { flex: 1; min-height: 0; padding: 10px 0; border-bottom: 1px solid var(--divider); position: relative; z-index: 1; }
-.agent-row-top { display: flex; align-items: center; gap: 8px; font-size: 17px; }
-.agent-mark { width: 22px; font-size: 22px; font-weight: 800; line-height: 1; text-align: center; }
+/* The session list scrolls; the latest results below it stay pinned. */
+#agent-rows { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; }
+.agent-row { flex: none; padding: 6px 0; overflow: hidden; border-bottom: 1px solid var(--divider); position: relative; z-index: 1; }
+.agent-row-top { display: flex; align-items: center; gap: 7px; font-size: 14.5px; }
+.agent-mark { width: 19px; font-size: 17px; font-weight: 800; line-height: 1; text-align: center; }
 .agent-mark.claude { color: var(--claude); }
 .agent-mark.codex { color: var(--mem); }
 .agent-mark.deepseek { color: var(--cpu); }
-.agent-badge { margin-left: auto; font-size: 11px; padding: 4px 8px; border-radius: 20px; background: var(--track); color: var(--text-2); font-weight: 700; }
+.agent-badge { margin-left: auto; font-size: 10px; padding: 3px 7px; border-radius: 20px; background: var(--track); color: var(--text-2); font-weight: 700; }
 .agent-row[data-state="running"] .agent-badge { color: var(--mem); }
 .agent-row[data-state="waiting"] .agent-badge, .agent-row[data-state="failed"] .agent-badge { background: #ffce69; color: #362500; }
-.agent-project { margin: 5px 0 0 30px; font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.agent-extra { font-size: 11px; font-weight: 500; color: var(--text-3); }
-.agent-task, .agent-meta { margin: 3px 0 0 30px; font-size: 13px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.agent-meta { font-size: 11px; color: var(--text-3); }
-.agent-recent { margin-top: 13px; min-height: 83px; }
-.agent-result { display: flex; align-items: center; gap: 9px; margin-top: 8px; font-size: 12px; }
-.result-mark { color: var(--up); font-size: 18px; }
+.agent-project { margin: 2px 0 0 26px; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.agent-task, .agent-meta { margin: 2px 0 0 26px; font-size: 11px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.agent-meta { font-size: 10px; color: var(--text-3); }
+.agent-recent { margin-top: 6px; min-height: 0; flex: none; }
+.agent-result { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 11px; }
+.result-mark { color: var(--up); font-size: 15px; }
 .result-mark.completed { color: var(--mem); }
-.agent-result div { flex: 1; min-width: 0; }
-.agent-result b, .agent-result div span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.agent-result div span, .agent-result time, .agent-empty { color: var(--text-3); font-size: 11px; }
-.agent-empty { padding-top: 12px; }
-#agent-footnote { font-size: 10px; color: var(--text-3); margin-top: 9px; }
+.agent-result div { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; }
+.agent-result b, .agent-result div span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.agent-result b { min-width: 0; }
+.agent-result div span { flex: 1; min-width: 0; }
+.agent-result div span, .agent-result time, .agent-empty { color: var(--text-3); font-size: 10.5px; }
+.agent-empty { padding-top: 8px; }
+#agent-footnote { font-size: 10px; color: var(--text-3); margin-top: 5px; flex: none; }
 /* Away/offline mode keeps the usual clock and cards; a stale agent panel is never presented as live. */
-body.agent-mode.standby #stage { grid-template-columns: 0fr 1fr; }
 body.agent-mode.standby #agent-desk { display: none; }
-body.agent-mode.standby #info { grid-column: 2; }
+body.agent-mode.standby #card { display: flex; }
 
 .agent-row[role="button"] { cursor: pointer; }
 .agent-row[role="button"]:focus-visible { outline: 2px solid var(--cpu); outline-offset: -2px; border-radius: 8px; }

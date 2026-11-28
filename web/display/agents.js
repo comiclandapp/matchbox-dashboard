@@ -19,20 +19,22 @@
     var deepseek = s.runner === "deepseek" || String(s.model || "").toLowerCase().indexOf("deepseek") >= 0;
     return group === "deepseek" ? deepseek : s.runner === group && !deepseek;
   }
-  function row(runner, all, now) {
-    var sessions = all.filter(function (s) { return belongs(s, runner); });
-    // Prefer an actionable session, then work in progress, then the newest observation.
-    function rank(s) { var st = effective(s, now); return st === "waiting" || st === "failed" || (st === "stale" && s.reportedState === "waiting") ? 0 : st === "running" ? 1 : 2; }
-    sessions.sort(function (a, b) { return rank(a) - rank(b) || b.updatedAt - a.updatedAt; });
-    var s = sessions[0], state = s ? effective(s, now) : "unknown";
+  // Which of the three desks a session reports under; Claude Code sessions running DeepSeek count as DeepSeek.
+  function group(s) { return belongs(s, "deepseek") ? "deepseek" : s.runner; }
+  // Prefer an actionable session, then work in progress, then the newest observation.
+  function rank(s, now) { var st = effective(s, now); return st === "waiting" || st === "failed" || (st === "stale" && s.reportedState === "waiting") ? 0 : st === "running" ? 1 : 2; }
+  function row(runner, s, now) {
+    var state = s ? effective(s, now) : "unknown";
+    var label = names[runner] || runner || "Agent";
     var project = s ? (s.project || "Local session") : "No recent session";
     var task = s ? s.task : runner === "deepseek" ? "Connect a runner to report activity" : "Listening for local activity";
     var model = s && s.model ? s.model : "Model unavailable";
     if (s && runner === "deepseek" && s.runner !== "deepseek") model += " via " + names[s.runner];
     var elapsed = s && state === "running" && s.startedAt > 0 ? " · " + Math.max(0, Math.floor((now - s.startedAt) / 60000)) + "m elapsed" : "";
     var meta = s ? model + elapsed + " · " + age(s.updatedAt, now) + (s.source === "log" ? " · local log" : " · reported") : "Waiting for telemetry";
-    return '<article class="agent-row" role="button" tabindex="0" data-runner="' + runner + '" aria-label="View ' + names[runner] + ' sessions" data-state="' + esc(state) + '"><div class="agent-row-top"><span class="agent-mark ' + runner + '">' + (runner === "claude" ? "✳" : runner === "codex" ? "⌘" : "D") + '</span><b>' + names[runner] + '</b><span class="agent-badge">' + (labels[state] || "Not connected") + '</span></div>' +
-      '<div class="agent-project">' + esc(project) + (sessions.length > 1 ? '<span class="agent-extra"> +' + (sessions.length - 1) + ' sessions</span>' : '') + '</div><div class="agent-task">' + esc(task) + '</div><div class="agent-meta">' + esc(meta) + '</div></article>';
+    var mark = runner === "claude" ? "✳" : runner === "codex" ? "⌘" : runner === "deepseek" ? "D" : "•";
+    return '<article class="agent-row" role="button" tabindex="0" data-runner="' + esc(runner) + '" aria-label="View ' + esc(label) + ' sessions" data-state="' + esc(state) + '"><div class="agent-row-top"><span class="agent-mark ' + esc(runner) + '">' + mark + '</span><b>' + esc(label) + '</b><span class="agent-badge">' + (labels[state] || "Not connected") + '</span></div>' +
+      '<div class="agent-project">' + esc(project) + '</div><div class="agent-task">' + esc(task) + '</div><div class="agent-meta">' + esc(meta) + '</div></article>';
   }
   function render(data) {
     latest = data;
@@ -46,7 +48,15 @@
     el("agent-live").textContent = data.loading ? "Reading activity…" : running + " working";
     el("agent-attention").className = attention.length ? "needs-you" : "all-clear";
     el("agent-attention").textContent = attention.length ? attention.length + " need attention · " + names[attention[0].runner] + " / " + (attention[0].project || "Local session") : "No reported blockers";
-    html("agent-rows", ["claude", "codex", "deepseek"].map(function (r) { return row(r, all, now); }).join(""));
+    // One row per session, most actionable first. The list scrolls; a desk with no session keeps a quiet row.
+    var rows = all.slice().sort(function (a, b) { return rank(a, now) - rank(b, now) || b.updatedAt - a.updatedAt; }).map(function (s) { return row(group(s), s, now); });
+    ["claude", "codex", "deepseek"].forEach(function (r) {
+      if (!all.some(function (s) { return group(s) === r; })) rows.push(row(r, null, now));
+    });
+    // Ages change every poll; keep the reader where they scrolled to instead of snapping back to the top.
+    var list = el("agent-rows"), scrolled = list.scrollTop;
+    html("agent-rows", rows.join(""));
+    if (scrolled) list.scrollTop = scrolled;
     html("agent-results", (data.recent || []).slice(0, 2).map(function (s) {
       return '<div class="agent-result"><span class="result-mark ' + esc(s.state) + '">' + (s.state === "completed" ? "✓" : "!") + '</span><div><b>' + esc(s.project || names[s.runner]) + '</b><span>' + esc(s.task) + '</span></div><time>' + esc(age(s.updatedAt, now)) + '</time></div>';
     }).join("") || '<div class="agent-empty">Completed turns and reported results appear here.</div>');

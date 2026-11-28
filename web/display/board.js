@@ -46,6 +46,7 @@
   function enable(on) {
     if (on === enabled) return;
     enabled = on; document.body.classList.toggle("board-mode", on); el("task-board").hidden = !on;
+    if (window.PlinthCore && window.PlinthCore.sizeCanvases) setTimeout(window.PlinthCore.sizeCanvases, 60);
     if (on) { render(); poll(); } else { clearTimeout(timer); }
   }
   function detail(id) {

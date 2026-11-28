@@ -36,4 +36,10 @@ assert.match(nodes.get('board-message').textContent, /unreachable/);
 assert.match(nodes.get('board-tasks').innerHTML, /Waiting for API/);
 board.enable(false);
 assert.equal(classes.has('board-mode'), false);
-console.log('Task board: status filters, metadata escaping, task details, cached offline view and disabled state passed');
+// The board owns the left half of the stage; the agent desk sits under the clock in the right column.
+const page = fs.readFileSync('web/display/index.html', 'utf8');
+const stage = page.slice(page.indexOf('id="stage"'), page.indexOf('</main>'));
+const info = stage.slice(stage.indexOf('id="info"'));
+assert.ok(stage.indexOf('id="task-board"') < stage.indexOf('id="info"'), 'task board is left of the info column');
+assert.ok(info.indexOf('id="agent-desk"') > info.indexOf('id="clock"'), 'agent desk sits below the clock');
+console.log('Task board: status filters, metadata escaping, task details, cached offline view, disabled state and left-half placement passed');

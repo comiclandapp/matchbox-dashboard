@@ -151,11 +151,11 @@
     <section id="agents">
       <h1>Agent desk</h1>
       <div class="group">
-        <div class="row"><div class="lbl">Show ComicLand task board<div class="hint">Shows in-progress work, review items and blockers beside the agents. The Mac reads the protected canonical board every minute; credentials stay on this Mac.</div></div><label class="switch"><input type="checkbox" data-key="board.enabled"><i></i></label></div>
+        <div class="row"><div class="lbl">Show ComicLand task board<div class="hint">Shows in-progress work, review items and blockers on the left half, in place of the Mac metrics. The Mac reads the protected canonical board every minute; credentials stay on this Mac.</div></div><label class="switch"><input type="checkbox" data-key="board.enabled"><i></i></label></div>
         <div class="row"><div class="lbl">Board login file<div class="hint">Existing local file with Username: and Password: lines. Used only for https://board.comicland.net. No password is stored in dashboard settings or sent to the tablet.</div></div><input class="field" type="text" data-key="board.credentialsFile" data-lazy placeholder="~/comicland-coord/work/board-nas-login.txt" style="width:330px"></div>
       </div>
       <div class="group">
-        <div class="row"><div class="lbl">Show agent desk<div class="hint">Show Claude Code, Codex and DeepSeek activity, attention alerts and recent results in place of Mac metrics. Reads local metadata; prompts and tool arguments stay off the tablet.</div></div><label class="switch"><input type="checkbox" data-key="agents.enabled"><i></i></label></div>
+        <div class="row"><div class="lbl">Show agent desk<div class="hint">Show Claude Code, Codex and DeepSeek activity, attention alerts and recent results below the clock, in place of the feed cards. Reads local metadata; prompts and tool arguments stay off the tablet.</div></div><label class="switch"><input type="checkbox" data-key="agents.enabled"><i></i></label></div>
         <div class="row"><div class="lbl">Connect your agents<div class="hint">Claude Code and Codex logs are discovered automatically. Use scripts/agent-report.py for Claude hooks and any DeepSeek runner. “Observed” means activity was seen but task state is unavailable. “Stale” means no fresh report for two minutes. See docs/agent-desk.md in your checkout for setup.</div></div></div>
       </div>
     </section>

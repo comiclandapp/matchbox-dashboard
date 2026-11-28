@@ -1,8 +1,12 @@
 # Agent desk
 
-The custom dashboard replaces the left-hand system metrics with three agent rows.
-Enable/disable it in **Manager → Agent desk**. The clock and feed cards remain on
-the right. Tap any agent row to see all its recent sessions. Away mode still expands the clock and cards.
+The custom dashboard shows one row per active Claude Code, Codex and DeepSeek session
+in the right-hand panel below the clock, in place of the feed cards. Enable/disable it
+in **Manager → Agent desk**. The clock stays above it, and the left half keeps the
+system metrics unless the ComicLand task board is on. The list scrolls when more
+sessions are running than fit, with the latest results pinned beneath it; a desk with
+no session keeps a quiet row. Tap any row to see that desk's recent sessions. Away
+mode still expands the clock and cards.
 
 ## Build and launch
 
@@ -132,9 +136,10 @@ node --check web/display/agents.js
 
 ## ComicLand task board
 
-Enable **Manager → Agent desk → Show ComicLand task board** to replace the right-hand
-feed carousel with tasks while retaining the clock. The normal feed cards return
-when the board is disabled or the Mac enters away mode.
+Enable **Manager → Agent desk → Show ComicLand task board** to fill the left half with
+tasks in place of the system metrics. The clock, feed cards and agent desk stay on the
+right; the metrics tiles and the task board each own the left half, and away mode
+hands the full screen back to the clock and cards.
 
 The Mac reads `https://board.comicland.net/data.json` every minute and revalidates
 with the board's ETag. This is the canonical NAS service, not the older checked-in

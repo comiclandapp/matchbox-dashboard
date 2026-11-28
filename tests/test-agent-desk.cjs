@@ -29,6 +29,11 @@ assert.match(nodes.get('agent-rows').innerHTML, /Needs approval/);
 assert.doesNotMatch(desk.detail('claude'), /<script>/);
 assert.match(desk.detail('claude'), /&lt;script&gt;/);
 assert.match(nodes.get('agent-rows').innerHTML, /Not connected/);
+// One row per session (three here) plus a quiet row for the desk with no session.
+assert.equal((nodes.get('agent-rows').innerHTML.match(/class="agent-row"/g) || []).length, 4);
+assert.doesNotMatch(nodes.get('agent-rows').innerHTML, /\+\d+ sessions?/);
+// Attention seekers sort above running work.
+assert.ok(nodes.get('agent-rows').innerHTML.indexOf('Needs approval') < nodes.get('agent-rows').innerHTML.indexOf('&lt;script&gt;'));
 desk.render({ updatedAt: now, sessions: [{ id: 'deep', runner: 'claude', model: 'deepseek-flash', project: 'Coordinator', state: 'observed', updatedAt: now }], recent: [] });
 assert.match(nodes.get('agent-rows').innerHTML, /deepseek-flash via Claude Code/);
 assert.match(desk.detail('deepseek'), /Coordinator/);

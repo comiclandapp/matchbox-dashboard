@@ -56,15 +56,15 @@
     </div>
   </section>
 
-  <section class="glass" id="agent-desk" hidden aria-label="Agent desk">
-    <div class="agent-heading"><div><div class="agent-eyebrow">YOUR LOCAL WORKFORCE</div><h1>Agent desk</h1></div><span id="agent-live">Connecting</span></div>
-    <div id="agent-attention" role="status"></div>
-    <div id="agent-rows"></div>
-    <div class="agent-recent"><div class="agent-eyebrow">LATEST RESULTS</div><div id="agent-results"></div></div>
-    <div id="agent-footnote">Local metadata · updates every 5 seconds</div>
+  <section class="glass" id="task-board" hidden aria-label="Task board">
+    <div class="board-heading"><div><div class="agent-eyebrow">COMICLAND WORKSPACE</div><h2>Task board</h2></div><button id="board-refresh" type="button" aria-label="Refresh board view">↻</button></div>
+    <div id="board-tabs" role="group" aria-label="Task status"></div>
+    <div id="board-message" role="status"></div>
+    <div id="board-tasks"></div>
+    <div id="board-footnote"></div>
   </section>
 
-  <!-- RIGHT: clock + cycling info cards -->
+  <!-- RIGHT: clock + cycling info cards (or the agent desk) -->
   <section id="info">
     <div class="glass" id="clock">
       <div class="clock-main tappable" id="clock-main">
@@ -75,12 +75,12 @@
       <div class="glance tappable" id="glance"></div>
       <div class="conn" id="conn">Reconnecting to Mac…</div>
     </div>
-    <section class="glass" id="task-board" hidden aria-label="Task board">
-      <div class="board-heading"><div><div class="agent-eyebrow">COMICLAND WORKSPACE</div><h2>Task board</h2></div><button id="board-refresh" type="button" aria-label="Refresh board view">↻</button></div>
-      <div id="board-tabs" role="group" aria-label="Task status"></div>
-      <div id="board-message" role="status"></div>
-      <div id="board-tasks"></div>
-      <div id="board-footnote"></div>
+    <section class="glass" id="agent-desk" hidden aria-label="Agent desk">
+      <div class="agent-heading"><div><div class="agent-eyebrow">YOUR LOCAL WORKFORCE</div><h1>Agent desk</h1></div><span id="agent-live">Connecting</span></div>
+      <div id="agent-attention" role="status"></div>
+      <div id="agent-rows"></div>
+      <div class="agent-recent"><div class="agent-eyebrow">LATEST RESULTS</div><div id="agent-results"></div></div>
+      <div id="agent-footnote">Local metadata · updates every 5 seconds</div>
     </section>
     <div class="glass" id="card">
       <div class="card-head">

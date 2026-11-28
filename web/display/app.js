@@ -1174,6 +1174,8 @@
     bits: bits, bitsStr: bitsStr, gib: gib, gb: gb, mbps: mbps, ago: ago, fetchJSON: fetchJSON, ICONS: ICONS,
     tok: tok, until: until, claude: function () { return lastClaude; }, presence: function () { return presence; },
     cssVar: cssVar, rgba: rgba, scale: function () { return stageScale; }, standby: function () { return standby; }, theme: function () { return theme; },
+    // The task board swaps the metric tiles out of the stage; the sparkline canvases need re-measuring when it does.
+    sizeCanvases: sizeCanvases,
   };
   var forcedTheme = (location.search.match(/[?&]theme=(day|night)/) || [])[1];
   // ?day=golden|wallpaper|custom&color=%23hex lets the manager preview a choice before it's saved.

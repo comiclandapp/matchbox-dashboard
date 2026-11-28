@@ -1,22 +1,25 @@
-body.board-mode #card { display: none; }
+/* The board takes the left half; the clock and cards stay on the right. */
+body.board-mode #metrics { display: none; }
+/* Compact metrics leaves the board an unusably narrow column, so give it an even split. */
+body.board-mode.compact:not(.standby) #stage { grid-template-columns: 1fr 1fr; }
 #task-board[hidden] { display: none; }
-body.board-mode #task-board { display: flex; flex-direction: column; min-height: 0; padding: 18px 20px 12px; border-bottom-right-radius: 30px; }
+body.board-mode #task-board { display: flex; flex-direction: column; min-height: 0; padding: 20px 22px 13px; min-width: 0; border-radius: 30px 26px 26px 30px; }
 .board-heading { display: flex; justify-content: space-between; align-items: center; flex: none; }
-.board-heading h2 { font-size: 27px; letter-spacing: -.025em; margin-top: 3px; }
-#board-refresh { background: var(--track); border: 0; color: var(--text-2); font-size: 26px; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; }
+.board-heading h2 { font-size: 30px; letter-spacing: -.025em; margin-top: 3px; }
+#board-refresh { background: var(--track); border: 0; color: var(--text-2); font-size: 26px; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; }
 #board-refresh:disabled { opacity: .4; }
-#board-tabs { display: flex; gap: 4px; margin: 13px 0 8px; flex: none; }
-#board-tabs button { border: 0; background: var(--track); color: var(--text-2); border-radius: 9px; padding: 8px 7px; font-size: 11px; font-weight: 650; white-space: nowrap; cursor: pointer; }
+#board-tabs { display: flex; gap: 5px; margin: 15px 0 10px; flex: none; }
+#board-tabs button { border: 0; background: var(--track); color: var(--text-2); border-radius: 9px; padding: 9px 8px; font-size: 12px; font-weight: 650; white-space: nowrap; cursor: pointer; }
 #board-tabs button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
 #board-tabs b { margin-left: 5px; }
 #board-message { font-size: 11px; line-height: 1.3; color: var(--up); margin: 2px 0 6px; flex: none; }
 #board-message[hidden] { display: none; }
 #board-tasks { flex: 1; overflow-y: auto; min-height: 0; }
-.board-task { display: block; text-align: left; width: 100%; border: 0; border-bottom: 1px solid var(--divider); padding: 10px 0; background: none; color: var(--text); font-family: inherit; cursor: pointer; }
-.board-task-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-3); margin-bottom: 3px; }
-.board-task-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 18px; font-weight: 700; line-height: 1.18; }
-.board-task-owner { display: block; font-size: 11px; color: var(--text-2); margin-top: 4px; }
-#board-footnote { margin-top: 8px; font-size: 10px; color: var(--text-3); flex: none; }
+.board-task { display: block; text-align: left; width: 100%; border: 0; border-bottom: 1px solid var(--divider); padding: 12px 0; background: none; color: var(--text); font-family: inherit; cursor: pointer; }
+.board-task-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-3); margin-bottom: 4px; }
+.board-task-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 19px; font-weight: 700; line-height: 1.18; }
+.board-task-owner { display: block; font-size: 11px; color: var(--text-2); margin-top: 5px; }
+#board-footnote { margin-top: 9px; font-size: 10px; color: var(--text-3); flex: none; }
 .board-empty { font-size: 16px; color: var(--text-3); padding: 22px 0; }
 .sheet-body.board { display: block; overflow-y: auto; padding: 24px 30px; }
 .board-detail h2 { font-size: 28px; margin: 8px 0 12px; }
@@ -24,5 +27,5 @@ body.board-mode #task-board { display: flex; flex-direction: column; min-height:
 .board-notes { white-space: pre-wrap; font-size: 20px; line-height: 1.45; margin: 18px 0; overflow-wrap: anywhere; }
 .board-detail small { color: var(--text-3); font-size: 13px; }
 .board-branch { overflow-wrap: anywhere; }
-body.board-mode.standby #card { display: block; }
+/* Away mode hands the left half back, so the clock and cards get the full panel again. */
 body.board-mode.standby #task-board { display: none; }

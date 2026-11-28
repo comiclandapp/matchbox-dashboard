@@ -153,7 +153,7 @@ body.night .glass::after { display: none; }
 #t-net .spark { height: 52px; }
 
 /* ---------- Info (right half) ---------- */
-#info { display: grid; grid-template-rows: 136px 1fr; gap: var(--gap); min-height: 0; }
+#info { display: grid; grid-template-rows: 136px 1fr; gap: var(--gap); min-height: 0; grid-column: 2; }
 #clock { display: flex; align-items: center; padding: 0 22px; border-top-right-radius: var(--r-screen); }
 .clock-main { flex: 1; min-width: 0; position: relative; z-index: 1; }
 .time { font-family: var(--font-round); font-size: 82px; font-weight: 650; line-height: 0.95; letter-spacing: -0.03em; white-space: nowrap; }
