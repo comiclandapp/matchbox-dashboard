@@ -1,14 +1,36 @@
 #!/bin/zsh
-# Mac-only build for the agent desk fork; the existing tablet WebView needs no update.
+# Mac-only build for the agent desk fork; the tablet app only needs rebuilding when android/ changes.
 set -euo pipefail
 ROOT="${0:A:h:h}"
 APP="$ROOT/build/Matchbox Agent Dashboard.app"
+
+echo "▸ Building the tablet APK…"
+SDK="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
+echo "sdk.dir=$SDK" > "$ROOT/android/local.properties"
+# AGP 8.2 needs JDK 17–21; a newer default (JDK 27 here) fails on android-34's jlink step.
+JDK="${JAVA_HOME_17:-/opt/homebrew/opt/openjdk@17}"
+if [[ -d "$JDK" ]]; then
+  export JAVA_HOME="$JDK"
+else
+  for candidate in "$HOME/Library/Java/JavaVirtualMachines/jbr-21."*/Contents/Home(N); do
+    export JAVA_HOME="$candidate"
+    break
+  done
+fi
+[[ -n "${JAVA_HOME:-}" ]] || { echo "✗ Set JAVA_HOME to a JDK 17–21 to build the tablet APK."; exit 1; }
+# gradlew ships without the executable bit in this checkout.
+( cd "$ROOT/android" && ANDROID_HOME="$SDK" bash gradlew --quiet assembleDebug )
+cp "$ROOT/android/app/build/outputs/apk/debug/app-debug.apk" "$ROOT/build/MatchboxDashboard.apk"
+
+echo "▸ Building the Mac app…"
 swift build --package-path "$ROOT/mac" -c release
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # Replace the inode instead of truncating a signed executable that may still be running.
 cp "$ROOT/mac/.build/release/Plinth" "$APP/Contents/MacOS/.Matchbox Agent Dashboard.new"
 mv -f "$APP/Contents/MacOS/.Matchbox Agent Dashboard.new" "$APP/Contents/MacOS/Matchbox Agent Dashboard"
 rsync -a --delete "$ROOT/web/" "$APP/Contents/Resources/web/"
+# Without this the Mac's "Install App on Tablet" reports "Tablet APK not bundled with this build".
+cp "$ROOT/build/MatchboxDashboard.apk" "$APP/Contents/Resources/MatchboxDashboard.apk"
 mkdir -p "$APP/Contents/Resources/tools"
 cp "$ROOT/scripts/agent-report.py" "$APP/Contents/Resources/tools/agent-report.py"
 cat > "$APP/Contents/Info.plist" <<'PLIST'

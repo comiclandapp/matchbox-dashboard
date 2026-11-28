@@ -6,6 +6,8 @@ final class ADBBridge {
     static let shared = ADBBridge()
     static let package = "com.plinth.display"
     static let activity = "com.plinth.display/.MainActivity"
+    /// Accessibility service that brings the display back when Home would open the tablet's own launcher.
+    static let homeGuard = "com.plinth.display/com.plinth.display.HomeGuardService"
 
     struct Device {
         var serial: String
@@ -238,11 +240,26 @@ final class ADBBridge {
                     self.lock.lock(); self.devices[d.serial]?.appInstalled = true; self.lock.unlock()
                     // Lets the display relaunch itself after a reboot (background activity start).
                     self.adb(["-s", d.serial, "shell", "appops", "set", ADBBridge.package, "SYSTEM_ALERT_WINDOW", "allow"])
+                    self.enableHomeGuard(d.serial)
                     self.adb(["-s", d.serial, "shell", "am", "start", "-n", ADBBridge.activity])
                 }
             }
             completion(msgs.joined(separator: "\n"))
         }
+    }
+
+    /// Turns on the HomeGuard service so Home keeps landing on the display. Fire OS protects its launcher
+    /// and ignores `pm set-home-activity`, so this is the only way Home behaves there. Whatever services the
+    /// tablet already had are kept: the setting is a colon-separated list and we only append ours.
+    private func enableHomeGuard(_ serial: String) {
+        let out = adb(["-s", serial, "shell", "settings", "get", "secure", "enabled_accessibility_services"]).stdout
+        let current = out.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !current.contains(ADBBridge.homeGuard) {
+            let merged = (current.isEmpty || current == "null") ? ADBBridge.homeGuard
+                                                               : current + ":" + ADBBridge.homeGuard
+            adb(["-s", serial, "shell", "settings", "put", "secure", "enabled_accessibility_services", merged])
+        }
+        adb(["-s", serial, "shell", "settings", "put", "secure", "accessibility_enabled", "1"])
     }
 
     /// After the Mac app updates itself: reinstall the bundled tablet app on USB tablets running an older one.

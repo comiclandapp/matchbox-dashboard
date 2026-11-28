@@ -14,8 +14,10 @@ mode still expands the clock and cards.
 ./scripts/build-agent-dashboard.sh --open
 ```
 
-This Mac-only build needs Xcode command-line tools. It creates
-`build/Matchbox Agent Dashboard.app` without replacing your original app. Quit the
+This Mac-only build needs Xcode command-line tools and a JDK 17–21 for the tablet
+app. It rebuilds `MatchboxDashboard.apk` from `android/`, bundles it inside
+`build/Matchbox Agent Dashboard.app`, and creates that app without replacing your
+original one. Quit the
 original before launching this copy: both use port 8787 and the existing Plinth
 settings. Your installed Android WebView continues to work; no new APK is needed.
 The custom bundle disables upstream updates so installing a release cannot erase

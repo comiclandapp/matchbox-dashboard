@@ -68,7 +68,7 @@ adb shell settings put secure enabled_accessibility_services com.plinth.display/
 adb shell settings put secure accessibility_enabled 1
 ```
 
-Turn it off by clearing `enabled_accessibility_services`, or in the tablet's Settings › Accessibility. Removing the offers outright is an Amazon account option (Remove Special Offers), and anything else needs root. A debloat tool can still turn off the unprotected apps, but an OTA update can bring them back.
+**Install App on Tablet** in the Mac app does this itself (and grants the overlay permission), so a reinstall or a fresh tablet needs nothing extra. Turn it off by clearing `enabled_accessibility_services`, or in the tablet's Settings › Accessibility. Removing the offers outright is an Amazon account option (Remove Special Offers), and anything else needs root. A debloat tool can still turn off the unprotected apps, but an OTA update can bring them back.
 
 ## Notes
 
