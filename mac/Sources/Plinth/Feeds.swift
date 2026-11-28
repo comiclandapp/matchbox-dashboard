@@ -24,19 +24,14 @@ final class FeedService {
     private var timers: [Timer] = []
 
     func start() {
-        refreshAll()
-        // Sports refresh faster when something is live.
-        schedule(every: 30) { [weak self] in
-            guard let self else { return }
-            let live = self.snapshot["sportsLive"] as? Bool ?? false
-            if live || (self.sportsAt.map { Date().timeIntervalSince($0) > 180 } ?? true) { self.refreshSports() }
-        }
+        // This build retired the card feeds; only weather remains, for the clock
+        // glance. Sports and headlines are kept for the upstream dashboard.
+        refreshWeather()
         schedule(every: 600) { [weak self] in self?.refreshWeather() }
-        schedule(every: 600) { [weak self] in self?.refreshNews() }
         NotificationCenter.default.addObserver(forName: .plinthConfigChanged, object: nil, queue: .main) { [weak self] _ in
             // Debounce: the manager may save several times quickly.
             self?.pendingRefresh?.cancel()
-            let w = DispatchWorkItem { self?.refreshAll() }
+            let w = DispatchWorkItem { self?.refreshWeather() }
             self?.pendingRefresh = w
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0, execute: w)
         }
@@ -44,7 +39,7 @@ final class FeedService {
 
     private var pendingRefresh: DispatchWorkItem?
 
-    func refreshAll() { refreshWeather(); refreshSports(); refreshNews() }
+    func refreshAll() { refreshWeather() }
 
     private func schedule(every s: TimeInterval, _ block: @escaping () -> Void) {
         let t = Timer(timeInterval: s, repeats: true) { _ in block() }

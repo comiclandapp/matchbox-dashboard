@@ -79,7 +79,7 @@ final class Presence {
         nc.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in self?.set(.sleeping) }
         nc.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
             self?.set(.awake); self?.setLocked(Self.screenIsLocked())
-            FeedService.shared.refreshAll(); MediaFeeds.shared.refreshAll(); ExtraFeeds.shared.refreshAll(); MoreFeeds.shared.refreshAll()
+            FeedService.shared.refreshAll()
         }
         // Logging out, restarting or shutting down.
         nc.addObserver(forName: NSWorkspace.willPowerOffNotification, object: nil, queue: .main) { [weak self] _ in self?.set(.loggedOut) }

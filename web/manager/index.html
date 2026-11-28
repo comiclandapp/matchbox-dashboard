@@ -22,16 +22,6 @@
       <a href="#display"><span class="nico" style="background:#5e5ce6">􀏞</span>Display</a>
       <a href="#weather"><span class="nico" style="background:#32ade6">􀇕</span>Weather</a>
       <a href="#worldclock"><span class="nico" style="background:#8e8e93"></span>World Clock</a>
-      <a href="#sports"><span class="nico" style="background:#ff9f0a">􀛸</span>Sports</a>
-      <a href="#news"><span class="nico" style="background:#5856d6"></span>Headlines</a>
-      <a href="#youtube"><span class="nico" style="background:#ff2d2d"></span>YouTube</a>
-      <a href="#anime"><span class="nico" style="background:#f47521"></span>Anime</a>
-      <a href="#bluesky"><span class="nico" style="background:#0a7cff"></span>Bluesky</a>
-      <a href="#steam"><span class="nico" style="background:#1b2838"></span>Steam</a>
-      <a href="#exchange"><span class="nico" style="background:#34c759"></span>Exchange Rates</a>
-      <a href="#kanji"><span class="nico" style="background:#c81d3a"></span>Kanji</a>
-      <a href="#radar"><span class="nico" style="background:#0a7b91"></span>Radar</a>
-      <a href="#slickdeals"><span class="nico" style="background:#1360c9"></span>Slickdeals</a>
       <a href="#network"><span class="nico" style="background:#30d158">􀤆</span>Network</a>
       <a href="#updates"><span class="nico" style="background:#007aff"></span>Updates<span class="nav-badge" id="nav-upd" hidden>1</span></a>
       <a href="#connection"><span class="nico" style="background:#8e8e93">􀉣</span>Connection</a>
@@ -56,7 +46,6 @@
           <div class="seg" id="preview-theme">
             <button data-v="" class="on">Live</button><button data-v="day">Day</button><button data-v="night">Night</button>
           </div>
-          <button class="btn ghost" id="btn-next">Next card ›</button>
         </div>
       </div>
 
@@ -80,25 +69,8 @@
       <div class="group">
         <div class="row"><div class="lbl">Appearance<div class="hint">Night mode is an ultra high-contrast black theme</div></div>
           <div class="seg" data-key="theme"><button data-v="auto">Automatic</button><button data-v="day">Day</button><button data-v="night">Night</button></div></div>
-        <div class="row"><div class="lbl">Compact metrics<div class="hint">Mac metrics take the left quarter of the screen instead of half, giving the clock and cards more room</div></div><label class="switch"><input type="checkbox" data-key="compact"><i></i></label></div>
+        <div class="row"><div class="lbl">Compact metrics<div class="hint">Mac metrics take the left quarter of the screen instead of half.</div></div><label class="switch"><input type="checkbox" data-key="compact"><i></i></label></div>
         <div class="row"><div class="lbl">24-hour clock</div><label class="switch"><input type="checkbox" data-key="clock24h"><i></i></label></div>
-        <div class="row"><div class="lbl">Rotate cards every<div class="hint">Weather, scores and headlines take turns on the right half</div></div>
-          <div class="slider"><input type="range" min="6" max="60" step="1" data-key="cycleSeconds" data-num><span class="out" data-out="cycleSeconds" data-suffix=" s"></span></div></div>
-        <div class="row"><div class="lbl">Show weather</div><label class="switch"><input type="checkbox" data-key="cards.weather"><i></i></label></div>
-        <div class="row"><div class="lbl">Show sports scores</div><label class="switch"><input type="checkbox" data-key="cards.sports"><i></i></label></div>
-        <div class="row"><div class="lbl">Show headlines</div><label class="switch"><input type="checkbox" data-key="cards.news"><i></i></label></div>
-        <div class="row"><div class="lbl">Show YouTube uploads</div><label class="switch"><input type="checkbox" data-key="cards.youtube"><i></i></label></div>
-        <div class="row"><div class="lbl">Show anime countdowns</div><label class="switch"><input type="checkbox" data-key="cards.anime"><i></i></label></div>
-        <div class="row"><div class="lbl">Show Bluesky posts</div><label class="switch"><input type="checkbox" data-key="cards.bluesky"><i></i></label></div>
-        <div class="row"><div class="lbl">Show Steam wishlist releases</div><label class="switch"><input type="checkbox" data-key="cards.steamUpcoming"><i></i></label></div>
-        <div class="row"><div class="lbl">Show Steam wishlist deals</div><label class="switch"><input type="checkbox" data-key="cards.steamDeals"><i></i></label></div>
-        <div class="row"><div class="lbl">Show recent Steam achievements</div><label class="switch"><input type="checkbox" data-key="cards.steamAchievements"><i></i></label></div>
-        <div class="row"><div class="lbl">Show achievements within reach</div><label class="switch"><input type="checkbox" data-key="cards.steamClosest"><i></i></label></div>
-        <div class="row"><div class="lbl">Show Steam news for your games</div><label class="switch"><input type="checkbox" data-key="cards.steamNews"><i></i></label></div>
-        <div class="row"><div class="lbl">Show exchange rates</div><label class="switch"><input type="checkbox" data-key="cards.fx"><i></i></label></div>
-        <div class="row"><div class="lbl">Show kanji of the hour</div><label class="switch"><input type="checkbox" data-key="cards.kanji"><i></i></label></div>
-        <div class="row"><div class="lbl">Show rain radar</div><label class="switch"><input type="checkbox" data-key="cards.radar"><i></i></label></div>
-        <div class="row"><div class="lbl">Show Slickdeals</div><label class="switch"><input type="checkbox" data-key="cards.slickdeals"><i></i></label></div>
         <div class="row"><div class="lbl">Use the Mac’s San Francisco font<div class="hint">Streams SF Pro from this Mac to the tablet. Turn off to use the tablet’s own font.</div></div><label class="switch"><input type="checkbox" data-key="useMacFont"><i></i></label></div>
       </div>
       <h2>Day mode colors</h2>
@@ -155,7 +127,6 @@
         <div class="row"><div class="lbl">Board login file<div class="hint">Existing local file with Username: and Password: lines. Used only for https://board.comicland.net. No password is stored in dashboard settings or sent to the tablet.</div></div><input class="field" type="text" data-key="board.credentialsFile" data-lazy placeholder="~/comicland-coord/work/board-nas-login.txt" style="width:330px"></div>
       </div>
       <div class="group">
-        <div class="row"><div class="lbl">Show agent desk<div class="hint">Show Claude Code, Codex and DeepSeek activity, attention alerts and recent results below the clock, in place of the feed cards. Reads local metadata; prompts and tool arguments stay off the tablet.</div></div><label class="switch"><input type="checkbox" data-key="agents.enabled"><i></i></label></div>
         <div class="row"><div class="lbl">Connect your agents<div class="hint">Claude Code and Codex logs are discovered automatically. Use scripts/agent-report.py for Claude hooks and any DeepSeek runner. “Observed” means activity was seen but task state is unavailable. “Stale” means no fresh report for two minutes. See docs/agent-desk.md in your checkout for setup.</div></div></div>
       </div>
     </section>
@@ -184,7 +155,7 @@
     </section>
 
     <!-- Sports -->
-    <section id="sports">
+    <section id="sports" class="retired">
       <h1>Sports</h1>
       <div class="group">
         <div class="row col"><div class="lbl">Leagues</div><div class="chips" id="leagues"></div></div>
@@ -200,7 +171,7 @@
     </section>
 
     <!-- Headlines -->
-    <section id="news">
+    <section id="news" class="retired">
       <h1>Headlines</h1>
       <div class="group" id="feeds"></div>
       <div class="group">
@@ -216,7 +187,7 @@
     </section>
 
     <!-- YouTube -->
-    <section id="youtube">
+    <section id="youtube" class="retired">
       <h1>YouTube</h1>
       <div class="group">
         <div class="row add-feed">
@@ -248,7 +219,7 @@
     </section>
 
     <!-- Anime -->
-    <section id="anime">
+    <section id="anime" class="retired">
       <h1>Anime</h1>
       <div class="group">
         <div class="row"><div class="lbl">Add a show<div class="hint">Search currently airing and upcoming anime</div></div>
@@ -265,7 +236,7 @@
     </section>
 
     <!-- Bluesky -->
-    <section id="bluesky">
+    <section id="bluesky" class="retired">
       <h1>Bluesky</h1>
       <div class="group">
         <div class="row add-feed">
@@ -281,7 +252,7 @@
     </section>
 
     <!-- Steam -->
-    <section id="steam">
+    <section id="steam" class="retired">
       <h1>Steam</h1>
       <div class="group">
         <div class="row add-feed">
@@ -301,7 +272,7 @@
     </section>
 
     <!-- Exchange rates -->
-    <section id="exchange">
+    <section id="exchange" class="retired">
       <h1>Exchange Rates</h1>
       <div class="group">
         <div class="row"><div class="lbl">Add a pair</div>
@@ -315,7 +286,7 @@
     </section>
 
     <!-- Kanji -->
-    <section id="kanji">
+    <section id="kanji" class="retired">
       <h1>Kanji</h1>
       <div class="group">
         <div class="row"><div class="lbl">Level<div class="hint">A new kanji every hour from this set, with readings, example words and an animated stroke order</div></div>
@@ -332,7 +303,7 @@
     </section>
 
     <!-- Radar -->
-    <section id="radar">
+    <section id="radar" class="retired">
       <h1>Radar</h1>
       <div class="group">
         <div class="row"><div class="lbl">Use the weather location<div class="hint" id="rd-weather"></div></div><label class="switch"><input type="checkbox" data-key="radar.useWeatherLocation"><i></i></label></div>
@@ -346,7 +317,7 @@
     </section>
 
     <!-- Slickdeals -->
-    <section id="slickdeals">
+    <section id="slickdeals" class="retired">
       <h1>Slickdeals</h1>
       <div class="group">
         <div class="row"><div class="lbl">Frontpage deals<div class="hint">Hand-picked by Slickdeals’ editors</div></div><label class="switch"><input type="checkbox" data-key="slickdeals.frontpage"><i></i></label></div>

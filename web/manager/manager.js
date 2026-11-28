@@ -723,7 +723,8 @@
     var b = e.target.closest("button"); if (!b) return;
     setPreviewTheme(b.getAttribute("data-v"));
   });
-  $("#btn-next").addEventListener("click", function () {
+  var nextBtn = $("#btn-next");
+  if (nextBtn) nextBtn.addEventListener("click", function () {
     try { preview.contentWindow.plinth.next(); } catch (e) {}
   });
 
@@ -782,7 +783,7 @@
         var ips = (s.addresses || []).map(function (a) { return "http://" + a.ip + ":" + s.port; });
         $("#wifi-url").textContent = s.localOnly ? "Disabled (USB only)" : (ips[0] || "No network");
         $("#adb-found").textContent = s.adb && s.adb.adbPath ? "Using " + s.adb.adbPath : "Not found";
-        $("#config-path").textContent = "Settings file: " + s.configPath + "  ·  Matchbox Dashboard " + s.version;
+        $("#config-path").textContent = "Settings file: " + s.configPath + "  ·  Matchbox Dashboard " + (s.versionBuild || s.version);
         $("#apk-link").style.display = s.apkBundled ? "" : "none";
         $$("[data-action=install]").forEach(function (b) { b.disabled = !s.apkBundled || !ready.length; });
         var msg = $("#action-msg");
@@ -830,13 +831,14 @@
     return out.join("");
   }
   function renderUpdate(u) {
-    if (bootVersion === null) bootVersion = u.current;
-    else if (u.current !== bootVersion) { location.reload(); return; }   // relaunched into the new version
+    var current = u.versionBuild || u.current;
+    if (bootVersion === null) bootVersion = current;
+    else if (current !== bootVersion) { location.reload(); return; }   // relaunched into the new version
     var rel = u.latest, avail = !!u.available;
-    $("#ver-pill").textContent = "Version " + u.current + (avail ? " · update" : "");
+    $("#ver-pill").textContent = current + (avail ? " · update" : "");
     $("#ver-pill").classList.toggle("new", avail);
     $("#nav-upd").hidden = !avail;
-    $("#upd-current").textContent = u.current;
+    $("#upd-current").textContent = current;
     $("#upd-where").textContent = u.cantInstall || "";
     $("#upd-latest").textContent = u.checking ? "Checking…" : rel ? rel.version + (avail ? " — available" : " — up to date") : "–";
     $("#upd-checked").textContent = u.error ? "⚠︎ " + u.error : u.checkedAt ? "Checked " + ago(u.checkedAt) : "Not checked yet";
@@ -863,7 +865,7 @@
     if (avail) {
       $("#upd-title").textContent = "Matchbox Dashboard " + rel.version + " is available";
       $("#upd-sub").textContent = u.phase === "failed" ? "⚠︎ " + (u.installError || "The update failed")
-                                : u.cantInstall ? u.cantInstall : "You have version " + u.current + ". Installing takes a few seconds and reopens the app.";
+                                : u.cantInstall ? u.cantInstall : "You have version " + current + ". Installing takes a few seconds and reopens the app.";
       ban._v = rel.version;
     }
   }
@@ -891,7 +893,7 @@
   var content = $(".content");
   content.addEventListener("scroll", function () {
     var top = content.scrollTop + 60, cur = "tablet";
-    $$(".content section").forEach(function (s) { if (s.offsetTop <= top) cur = s.id; });
+    $$(".content section:not(.retired)").forEach(function (s) { if (s.offsetTop <= top) cur = s.id; });
     $$("nav a").forEach(function (a) { a.classList.toggle("on", a.getAttribute("href") === "#" + cur); });
   });
 

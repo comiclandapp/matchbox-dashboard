@@ -2,6 +2,7 @@ import AppKit
 import ServiceManagement
 
 var appVersion: String { Updater.current }
+var appVersionBuild: String { Updater.versionBuild }
 
 enum AppPaths {
     /// Bundled web assets, or the repo's web/ folder when running from `swift run`.
@@ -67,9 +68,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         MetricsCollector.shared.start()
         FeedService.shared.start()
         WallpaperSampler.shared.start()
-        MediaFeeds.shared.start()
-        ExtraFeeds.shared.start()
-        MoreFeeds.shared.start()
+        // The card feeds (media, extra, more) are retired in this build; only the
+        // weather needed by the clock glance remains. Their code stays for upstream.
         ADBBridge.shared.onChange = { [weak self] in DispatchQueue.main.async { self?.refreshMenu() } }
         ADBBridge.shared.start()
         ClaudeUsage.shared.start()
@@ -158,7 +158,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         tabletItem.title = ADBBridge.shared.connectedSummary
         themeItem.title = "Display mode: " + (effectiveTheme == "night" ? "Night" : "Day")
         loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
-        versionItem.title = "Version \(appVersion)"
+        versionItem.title = appVersionBuild
         let u = Updater.shared.status
         if Updater.shared.busy {
             updateItem.title = u["phase"] as? String == "downloading" ? "Downloading Update… \(Int(((u["progress"] as? Double) ?? 0) * 100))%" : "Installing Update…"
@@ -336,7 +336,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             ]
             if r.query["h"] != nil { body["h"] = s.history }
             if let c = ClaudeUsage.shared.summary { body["claude"] = c }
-            if ConfigStore.shared.bool("agents.enabled", true) { body["agents"] = AgentMonitor.shared.snapshot }
+            // This build always shows the agent desk; it was never meant to be off.
+            body["agents"] = AgentMonitor.shared.snapshot
             body["boardEnabled"] = ConfigStore.shared.bool("board.enabled", false)
             // Lets the tablet show its "update available" note.
             var ver: [String: Any] = ["mac": appVersion]
@@ -447,6 +448,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return managerOnly {
                 .json([
                     "version": appVersion,
+                    "versionBuild": appVersionBuild,
                     "port": currentPort,
                     "localOnly": currentLocalOnly,
                     "serverError": server.lastError ?? NSNull(),
@@ -472,7 +474,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 let j = (try? JSONSerialization.jsonObject(with: r.body)) as? [String: Any] ?? [:]
                 switch j["action"] as? String ?? "" {
                 case "speedtest": MetricsCollector.shared.runSpeedTest()
-                case "refresh": FeedService.shared.refreshAll(); MediaFeeds.shared.refreshAll(); ExtraFeeds.shared.refreshAll(); MoreFeeds.shared.refreshAll()
+                case "refresh": FeedService.shared.refreshAll()
                 case "wallpaper": WallpaperSampler.shared.refreshNow()
                 case "presence":
                     // Test hook: pretend the Mac is asleep / logged out for a while.

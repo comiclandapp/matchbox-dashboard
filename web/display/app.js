@@ -397,13 +397,11 @@
     if (window.PlinthSheets) PlinthSheets.closeMetricSheets();
     rerenderCurrent(); renderGlance();
     setTheme(forcedTheme || standbyTheme());
-    // Keep weather and scores fresh straight from the internet if the tablet has Wi-Fi.
+    // Keep the weather glance fresh straight from the internet if the tablet has Wi-Fi.
     standbyTimers.push(setInterval(directWeather, 15 * 60000));
-    standbyTimers.push(setInterval(directSports, 2 * 60000));
     standbyTimers.push(setInterval(function () { setTheme(forcedTheme || standbyTheme()); }, 60000));
     var wAt = feeds.weatherAt || 0;
     if (now().getTime() - wAt > 15 * 60000) directWeather();
-    setTimeout(directSports, 5000);
   }
   function exitStandby() {
     standby = false;
@@ -445,49 +443,6 @@
       buildSlides(); renderGlance(); saveCache(true);
     }).catch(function () {});
   }
-  var LEAGUE_NAMES = { "football/nfl": "NFL", "basketball/nba": "NBA", "baseball/mlb": "MLB", "hockey/nhl": "NHL", "basketball/wnba": "WNBA",
-    "football/college-football": "NCAAF", "basketball/mens-college-basketball": "NCAAM", "basketball/womens-college-basketball": "NCAAW",
-    "soccer/usa.1": "MLS", "soccer/eng.1": "Premier League", "soccer/esp.1": "La Liga", "soccer/uefa.champions": "Champions League", "soccer/usa.nwsl": "NWSL" };
-  function parseScoreboard(j, league, favs) {
-    var out = [];
-    (j.events || []).forEach(function (ev) {
-      var comp = (ev.competitions || [])[0]; if (!comp) return;
-      var st = (ev.status && ev.status.type) || {}, teams = {}, isFav = false;
-      (comp.competitors || []).forEach(function (c) {
-        var t = c.team || {}, abbr = t.abbreviation || "?", short = t.shortDisplayName || t.name || abbr, disp = t.displayName || short;
-        var fav = favs.indexOf(abbr.toUpperCase()) >= 0 || favs.indexOf(short.toUpperCase()) >= 0 || favs.indexOf(disp.toUpperCase()) >= 0;
-        isFav = isFav || fav;
-        teams[c.homeAway || "home"] = { abbr: abbr, name: short, color: t.color || "888888", score: c.score || "",
-          record: ((c.records || [])[0] || {}).summary || "", favorite: fav, winner: !!c.winner };
-      });
-      var nets = [];
-      (comp.broadcasts || []).forEach(function (b) { (b.names || []).forEach(function (n) { if (nets.indexOf(n) < 0) nets.push(n); }); });
-      var sit = comp.situation || {};
-      out.push({ id: ev.id, league: LEAGUE_NAMES[league] || league, date: ev.date, state: st.state || "pre", detail: st.shortDetail || "",
-        home: teams.home || {}, away: teams.away || {}, broadcasts: nets, situation: sit.downDistanceText || "", favorite: isFav });
-    });
-    return out;
-  }
-  function directSports() {
-    var sc = cfg.sports || {}, leagues = sc.leagues || [];
-    if (!leagues.length) return;
-    var favs = (sc.favorites || []).map(function (f) { return String(f).toUpperCase().trim(); });
-    Promise.all(leagues.map(function (lg) {
-      return fetchJSON("https://site.api.espn.com/apis/site/v2/sports/" + lg + "/scoreboard", 15000)
-        .then(function (j) { return parseScoreboard(j, lg, favs); }).catch(function () { return null; });
-    })).then(function (lists) {
-      if (lists.every(function (l) { return l === null; })) return;   // offline — keep what we have
-      var all = [].concat.apply([], lists.filter(Boolean));
-      var rank = function (g) { return g.state === "in" ? 0 : g.state === "pre" ? 1 : 2; };
-      all.sort(function (a, b) {
-        if (rank(a) !== rank(b)) return rank(a) - rank(b);
-        if (a.favorite !== b.favorite) return a.favorite ? -1 : 1;
-        return rank(a) === 2 ? (b.date > a.date ? 1 : -1) : (a.date > b.date ? 1 : -1);
-      });
-      feeds.sports = all; buildSlides();
-    });
-  }
-
   // ---------- Clock + weather glance ----------
   function updateClock() {
     var d = now(), h24 = !!cfg.clock24h;
@@ -530,6 +485,9 @@
   function chunk(arr, n) { var out = []; for (var i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n)); return out; }
 
   function buildSlides() {
+    // This build shows the agent desk, not the cycling cards. Keep the card code
+    // for the upstream dashboard, but do not build or cycle hidden slides.
+    if (document.body.classList.contains("agent-mode")) { slides = []; clearTimeout(slideTimer); return; }
     var cards = cfg.cards || {}, queues = [];
     if (cards.weather !== false && feeds.weather && feeds.weather.current) {
       queues.push([{ key: "wx", type: "weather", title: "Weather", sub: (cfg.location && cfg.location.name) || "" }]);
@@ -684,6 +642,7 @@
   try { paused = localStorage.getItem("plinth.paused") === "1"; } catch (e) {}
   function scheduleNext(holdSecs) {
     clearTimeout(slideTimer);
+    if (document.body.classList.contains("agent-mode")) return;
     var secs = holdSecs || Math.max(4, cfg.cycleSeconds || 12);
     var bar = $("progress");
     bar.style.transition = "none"; bar.style.width = "0%";

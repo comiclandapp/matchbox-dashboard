@@ -35,9 +35,11 @@ body.agent-mode #agent-desk { display: flex; flex-direction: column; min-width: 
 .agent-result div span, .agent-result time, .agent-empty { color: var(--text-3); font-size: 10.5px; }
 .agent-empty { padding-top: 8px; }
 #agent-footnote { font-size: 10px; color: var(--text-3); margin-top: 5px; flex: none; }
-/* Away/offline mode keeps the usual clock and cards; a stale agent panel is never presented as live. */
+/* Away/offline mode hides the stale agent panel and the retired card stack, so the
+   clock and its weather glance take the whole right half. */
 body.agent-mode.standby #agent-desk { display: none; }
-body.agent-mode.standby #card { display: flex; }
+body.agent-mode.standby #info { grid-template-rows: 1fr; }
+body.agent-mode.standby #clock { border-bottom-left-radius: var(--r-screen); border-bottom-right-radius: var(--r-screen); }
 
 .agent-row[role="button"] { cursor: pointer; }
 .agent-row[role="button"]:focus-visible { outline: 2px solid var(--cpu); outline-offset: -2px; border-radius: 8px; }

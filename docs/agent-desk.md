@@ -1,12 +1,30 @@
 # Agent desk
 
 The custom dashboard shows one row per active Claude Code, Codex and DeepSeek session
-in the right-hand panel below the clock, in place of the feed cards. Enable/disable it
-in **Manager → Agent desk**. The clock stays above it, and the left half keeps the
-system metrics unless the ComicLand task board is on. The list scrolls when more
+in the right-hand panel below the clock, in place of the feed cards. It is always on
+in this build; there is no toggle. The clock stays above it, and the left half keeps
+the system metrics unless the ComicLand task board is on. The list scrolls when more
 sessions are running than fit, with the latest results pinned beneath it; a desk with
 no session keeps a quiet row. Tap any row to see that desk's recent sessions. Away
-mode still expands the clock and cards.
+mode shows the clock and its weather glance only.
+
+## Lean build
+
+This fork retires the original cycling cards. The feed settings are hidden from the
+manager (Weather and World Clock remain for the clock), and the manager's Tablet
+section no longer offers **Next card**. The Mac fetches weather only: the sports,
+headlines, YouTube, anime, Bluesky, Steam, exchange, kanji, radar and Slickdeals
+services are not started, and their code stays in the tree for the upstream
+dashboard.
+
+When the Mac is asleep, locked or unreachable, the display keeps the clock, the away
+message and the weather glance; it does not fall back to the cards. The card code is
+still shipped and hidden behind `agent-mode` so an upstream merge remains possible,
+but nothing in this build can turn it back on.
+
+The manager keeps Tablet, Agent desk, Display, Weather, World Clock, Network,
+Updates and Connection. Display still holds the theme, metrics, font, brightness,
+screen and board settings.
 
 ## Build and launch
 
@@ -22,6 +40,12 @@ original before launching this copy: both use port 8787 and the existing Plinth
 settings. Your installed Android WebView continues to work; no new APK is needed.
 The custom bundle disables upstream updates so installing a release cannot erase
 these changes. The original build script remains available for Android builds.
+
+Versioning follows the iOS app. `VERSION` holds the marketing version (`1.0`);
+each build stamps `CFBundleVersion` with `date +%Y%m%d%H%M`. The manager sidebar,
+the menu item and the update panel show the combined form, for example
+`v1.0 (202611281434)`. The updater still compares the marketing version, so the
+build number never affects update checks.
 
 ## Automatic observations
 
@@ -139,9 +163,9 @@ node --check web/display/agents.js
 ## ComicLand task board
 
 Enable **Manager → Agent desk → Show ComicLand task board** to fill the left half with
-tasks in place of the system metrics. The clock, feed cards and agent desk stay on the
-right; the metrics tiles and the task board each own the left half, and away mode
-hands the full screen back to the clock and cards.
+tasks in place of the system metrics. The clock and agent desk stay on the right; the
+metrics tiles and the task board each own the left half, and away mode hands the full
+screen back to the clock.
 
 The Mac reads `https://board.comicland.net/data.json` every minute and revalidates
 with the board's ETag. This is the canonical NAS service, not the older checked-in
@@ -160,5 +184,6 @@ button reloads the Mac's current snapshot; the remote service is polled once a
 minute. Task display is read-only and never edits the board or changes an agent's
 state based on task status.
 
-Additional verification: `node tests/test-task-board.cjs` and
-`node tests/test-agent-desk.cjs`.
+Additional verification: `node tests/test-task-board.cjs`,
+`node tests/test-agent-desk.cjs`, `node tests/test-lean-display.cjs` and
+`node tests/test-version.cjs`.

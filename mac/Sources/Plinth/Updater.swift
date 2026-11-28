@@ -31,6 +31,10 @@ final class Updater {
     var onChange: (() -> Void)?
 
     static var current: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0" }
+    /// The timestamp build number stamped by scripts/build-agent-dashboard.sh.
+    static var build: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0" }
+    /// The iOS app's display form: v1.0 (202611281434).
+    static var versionBuild: String { "v\(current) (\(build))" }
     /// The tablet app version bundled with this build (set by scripts/build.sh).
     static var bundledTabletVersion: String? { Bundle.main.object(forInfoDictionaryKey: "PlinthTabletVersion") as? String }
 
@@ -72,7 +76,8 @@ final class Updater {
     var status: [String: Any] {
         lock.lock(); defer { lock.unlock() }
         var s: [String: Any] = [
-            "current": Updater.current, "checking": checking, "auto": autoCheck, "phase": phase,
+            "current": Updater.current, "versionBuild": Updater.versionBuild,
+            "checking": checking, "auto": autoCheck, "phase": phase,
             "checkedAt": checkedAt.map { Int($0.timeIntervalSince1970 * 1000) } ?? NSNull(),
             "error": checkError ?? NSNull(), "installError": phaseError ?? NSNull(),
             "progress": download.map { $0.progress.fractionCompleted } ?? 0,

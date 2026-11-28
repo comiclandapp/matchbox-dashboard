@@ -3,6 +3,12 @@
 set -euo pipefail
 ROOT="${0:A:h:h}"
 APP="$ROOT/build/Matchbox Agent Dashboard.app"
+# Versioning follows the iOS app: a marketing version from VERSION and a
+# timestamp build number, displayed as v1.0 (202611281434).
+VERSION="$(tr -d '[:space:]' < "$ROOT/VERSION")"
+BUILD_NUMBER="$(date +%Y%m%d%H%M)"
+[[ -n "$VERSION" ]] || { echo "✗ VERSION is empty."; exit 1; }
+echo "▸ Version v$VERSION ($BUILD_NUMBER)"
 
 echo "▸ Building the tablet APK…"
 SDK="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
@@ -33,7 +39,7 @@ rsync -a --delete "$ROOT/web/" "$APP/Contents/Resources/web/"
 cp "$ROOT/build/MatchboxDashboard.apk" "$APP/Contents/Resources/MatchboxDashboard.apk"
 mkdir -p "$APP/Contents/Resources/tools"
 cp "$ROOT/scripts/agent-report.py" "$APP/Contents/Resources/tools/agent-report.py"
-cat > "$APP/Contents/Info.plist" <<'PLIST'
+cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
@@ -41,8 +47,8 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 <key>CFBundleIdentifier</key><string>com.plinth.agents.mac</string>
 <key>CFBundleExecutable</key><string>Matchbox Agent Dashboard</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.3.0</string>
-<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleShortVersionString</key><string>$VERSION</string>
+<key>CFBundleVersion</key><string>$BUILD_NUMBER</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSUIElement</key><true/>
 <key>NSLocalNetworkUsageDescription</key><string>Serves your local agent dashboard to your tablet.</string>
