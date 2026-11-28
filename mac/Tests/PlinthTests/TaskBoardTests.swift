@@ -17,6 +17,20 @@ final class TaskBoardTests: XCTestCase {
         XCTAssertEqual(active.count, 2)
         XCTAssertEqual((active.first?["notes"] as? String)?.count, 1800)
     }
+    func testScheduleFieldsAreOptionalAndReachThePayload() throws {
+        var scheduled = card("5", "doing")
+        scheduled["startAfter"] = "2026-11-28T18:50:00Z"
+        scheduled["hold"] = "codex credits"
+        let payload = try BoardData.decode(export([scheduled])).payload
+        let active = try XCTUnwrap(payload["cards"] as? [[String: Any]])
+        XCTAssertEqual(active.first?["startAfter"] as? String, "2026-11-28T18:50:00Z")
+        XCTAssertEqual(active.first?["hold"] as? String, "codex credits")
+        // A board generated before the columns existed still decodes.
+        let old = try BoardData.decode(export([card("6", "doing")])).payload
+        let oldCards = try XCTUnwrap(old["cards"] as? [[String: Any]])
+        XCTAssertEqual(oldCards.first?["startAfter"] as? String, "")
+        XCTAssertEqual(oldCards.first?["hold"] as? String, "")
+    }
     func testInvalidOrDuplicateExportIsRejected() throws {
         XCTAssertThrowsError(try BoardData.decode(export([])))
         XCTAssertThrowsError(try BoardData.decode(export([card("1", "doing"), card("1", "blocked")])))

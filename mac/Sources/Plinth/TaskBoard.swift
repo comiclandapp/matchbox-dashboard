@@ -8,6 +8,9 @@ struct BoardTask: Codable {
     let branch: String
     let status: String
     let notes: String
+    // Earliest start for a paused or not-yet-started task, and why it waits.
+    let startAfter: String?
+    let hold: String?
 
     static func bucket(_ status: String) -> String {
         let s = status.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
@@ -16,7 +19,8 @@ struct BoardTask: Codable {
     }
     var payload: [String: Any] {
         ["id": id, "title": String(title.prefix(250)), "platform": platform, "owner": owner,
-         "branch": branch, "status": Self.bucket(status), "notes": String(notes.prefix(1800))]
+         "branch": branch, "status": Self.bucket(status), "notes": String(notes.prefix(1800)),
+         "startAfter": startAfter ?? "", "hold": hold ?? ""]
     }
 }
 

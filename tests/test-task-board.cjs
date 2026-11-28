@@ -20,13 +20,19 @@ const board = context.window.BoardDesk;
 board.enable(true);
 const request = requests[0];
 request.status = 200;
-request.responseText = JSON.stringify({ total: 196, checkedAt: Date.now(), counts: { doing: 1, blocked: 1 }, cards: [
+request.responseText = JSON.stringify({ total: 196, checkedAt: Date.now(), counts: { doing: 3, blocked: 1 }, cards: [
   { id: '10', title: '<img src=x onerror=bad()>', status: 'doing', owner: 'claude-ios', platform: 'iOS', branch: '-', notes: '<script>secret</script>' },
-  { id: '11', title: 'Waiting for API', status: 'blocked', owner: 'codex', platform: 'Server', branch: '-', notes: 'Reason' }
+  { id: '11', title: 'Waiting for API', status: 'blocked', owner: 'codex', platform: 'Server', branch: '-', notes: 'Reason' },
+  { id: '12', title: 'Resume after credits', status: 'doing', owner: 'codex', platform: 'Android', branch: '-', notes: 'Waiting', startAfter: new Date(Date.now() + 42 * 60000).toISOString(), hold: 'codex credits' },
+  { id: '13', title: 'Overdue start', status: 'doing', owner: 'codex', platform: 'Android', branch: '-', notes: 'Waiting', startAfter: new Date(Date.now() - 60000).toISOString(), hold: 'needs a person' }
 ] });
 request.onload();
 assert.match(nodes.get('board-tasks').innerHTML, /&lt;img/);
 assert.doesNotMatch(nodes.get('board-tasks').innerHTML, /<img/);
+assert.match(nodes.get('board-tasks').innerHTML, /in 4[12]m · codex credits/);
+assert.match(nodes.get('board-tasks').innerHTML, /⚠ due/);
+assert.match(board.detail('12'), /Earliest start/);
+assert.match(board.detail('13'), /Due/);
 assert.match(board.detail('10'), /&lt;script&gt;/);
 nodes.get('board-tabs').events.click({ target: { closest() { return { getAttribute() { return 'blocked'; } }; } } });
 assert.match(nodes.get('board-tasks').innerHTML, /Waiting for API/);

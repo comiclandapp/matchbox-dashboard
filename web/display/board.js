@@ -6,6 +6,34 @@
   function el(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function html(id, value) { if (el(id).innerHTML !== value) el(id).innerHTML = value; }
+  // A scheduled row says when an agent may start. The Mac never acts on this;
+  // it is the coordinator's state, shown so the desk can see why a task waits.
+  function startTime(c) {
+    var t = Date.parse(c.startAfter || "");
+    if (isNaN(t)) return null;
+    return { at: t, clock: new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
+  }
+  function remaining(t) {
+    var mins = Math.round((t - Date.now()) / 60000);
+    if (mins > 90) return "in " + Math.round(mins / 60) + "h";
+    if (mins > 0) return "in " + mins + "m";
+    return "due";
+  }
+  function startChip(c) {
+    var s = startTime(c);
+    if (!s) return "";
+    var due = s.at <= Date.now();
+    return '<span class="board-task-start' + (due ? ' due' : '') + '">' +
+      (due ? "⚠ due " : "⏳ ") + esc(s.clock) + (due ? "" : " · " + esc(remaining(s.at))) +
+      (c.hold ? " · " + esc(c.hold) : "") + '</span>';
+  }
+  function startDetail(c) {
+    var s = startTime(c);
+    if (!s) return "";
+    return (s.at <= Date.now() ? "Due " : "Earliest start ") + s.clock +
+      (s.at <= Date.now() ? "" : " (" + remaining(s.at) + ")") +
+      (c.hold ? " · " + c.hold : "");
+  }
   function render() {
     if (!enabled) return;
     var counts = data && data.counts || {}, cards = data && data.cards || [];
@@ -18,7 +46,7 @@
     var visible = cards.filter(function (c) { return c.status === selected; }).sort(function (a, b) { return Number(b.id) - Number(a.id); });
     html("board-tasks", visible.map(function (c) {
       return '<button type="button" class="board-task" data-task="' + esc(c.id) + '"><span class="board-task-meta"><b>#' + esc(c.id) + '</b><span>' + esc(c.platform) + '</span></span>' +
-        '<span class="board-task-title">' + esc(c.title) + '</span><span class="board-task-owner">' + esc(c.owner === "-" ? "Unassigned" : c.owner) + '</span></button>';
+        '<span class="board-task-title">' + esc(c.title) + '</span><span class="board-task-owner">' + esc(c.owner === "-" ? "Unassigned" : c.owner) + '</span>' + startChip(c) + '</button>';
     }).join("") || '<div class="board-empty">' + (!data || data.loading ? "Reading your board…" : "No " + (labels[selected] || selected).toLowerCase() + " tasks") + '</div>');
     var checked = data && data.checkedAt ? new Date(data.checkedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "—";
     el("board-footnote").textContent = "NAS board · " + (data && data.total || 0) + " tasks · checked " + checked;
@@ -54,7 +82,8 @@
     if (!c) return '<p class="board-empty">Task is no longer in the active board.</p>';
     return '<div class="board-detail"><div class="agent-eyebrow">TASK #' + esc(c.id) + ' · ' + esc(labels[c.status] || c.status) + '</div><h2>' + esc(c.title) + '</h2><p>' +
       esc(c.platform + ' · ' + (c.owner === '-' ? 'Unassigned' : c.owner)) + '</p><p class="board-branch">' + esc(c.branch === '-' ? '' : c.branch) +
-      '</p><div class="board-notes">' + esc(c.notes || 'No notes yet.') + '</div><small>Latest board notes, limited to 1,800 characters. Full board: board.comicland.net</small></div>';
+      '</p>' + (startDetail(c) ? '<p class="board-start">' + esc(startDetail(c)) + '</p>' : '') +
+      '<div class="board-notes">' + esc(c.notes || 'No notes yet.') + '</div><small>Latest board notes, limited to 1,800 characters. Full board: board.comicland.net</small></div>';
   }
   el("board-tabs").addEventListener("click", function (e) {
     var b = e.target.closest("[data-status]"); if (b) { selected = b.getAttribute("data-status"); render(); }
