@@ -3,7 +3,7 @@ title: The task board widget must render every status the Mac sends
 author: Antonio
 date: 2026-11-28
 branch: feat/agent-dashboard
-cost: { minutes: 33, tokens: 249838 }
+cost: { minutes: 46, tokens: 291964 }
 id: l-5d366f5e
 scope: repo
 status: active
@@ -25,6 +25,7 @@ touches:
 Render a tab (or fold into To do) for every status that survives the Mac's filter. The tablet's `groups` list builds tabs for doing, review, blocked and todo only, so a card whose status buckets to `next` or `postponed` is sent by the Mac and then shown nowhere. The panel looks empty of it while the board holds it.
 Sign every tablet build with `android/signing/matchbox-debug.jks`, committed along with its password in `android/app/build.gradle`. The app is a sideloaded kiosk shell with no secrets and the repo is private, and a shared key is the only thing that lets a new APK replace the installed one instead of failing with INSTALL_FAILED_UPDATE_INCOMPATIBLE. The README says plainly not to rotate it casually.
 Treat the Amazon launcher, Special Offers, Appstore and Customer Support as unremovable on Fire OS 7.3.3.1, and keep the display app in the foreground so none of them surface. The app already declares the Android home role, which works on stock Android tablets but cannot take effect here.
+Stop trying to remove `com.amazon.kindle.kso` (Special Offers) without root on this tablet. The protection is applied to the caller, so every route ends the same way, and the display's HomeGuard service is what keeps the offers out of sight.
 
 ## Tried and ruled out
 - Assuming the Mac's active filter is the only place cards disappear. It drops only done and deployed; every other status reaches the tablet payload.
@@ -35,6 +36,8 @@ Treat the Amazon launcher, Special Offers, Appstore and Customer Support as unre
 - `pm disable-user`, `pm uninstall --user 0`, `am force-stop` and `pm suspend` on `com.amazon.firelauncher`, `com.amazon.kindle.kso`, `com.amazon.venezia` and `com.amazon.csapp`. All four answer `SecurityException: ... protected package`, and suspend additionally lacks SUSPEND_APPS for shell, so a debloat list copied from older Fire OS stops here.
 - `pm set-home-activity com.plinth.display/.MainActivity` as a way past the launcher. It prints Success and changes nothing; Home still resolves to `com.amazon.firelauncher/.Launcher`.
 - Assuming the packages without a visible app icon are ads. Pulling labels shows `com.amazon.adep` is Amazon Security and `com.amazon.imp` is Identity Mobile Platform — disabling either breaks the device. Only `com.amazon.kindle.kso` is Special Offers; `com.amazon.hybridadidservice` is the ad ID service and does disable cleanly.
+- `IPackageManager.deletePackageAsUser` called directly over Binder from `app_process` as the shell user, the fallback debloat tools use for "only root can delete system app for a particular user". Built against the public SDK with reflection, a real `IPackageDeleteObserver` callback wired through `Binder.onTransact`, and the 5-argument overload `(String, int versionCode, observer, int userId, int flags)`. It returns `code=-1`, `DELETE_FAILED_INTERNAL_ERROR`, and the package stays installed. `framework.jar` on Android 9 is a 183-byte stub, so it cannot be used as a compile classpath; the public android.jar plus reflection is the workable route.
+- Hoping a third-party debloater (Bingblop ADB-Root-Toolbox) would be different: it is an app that drives an existing adb/Shizuku/root channel, does not root anything, and sends the same calls as the shell user.
 
 ## Watch out
 When a card is missing from the tablet, it is one of three things: not on the NAS board, bucketed done/deployed on the Mac, or in a status with no tab. Check which before touching the data source.
@@ -46,3 +49,6 @@ In the code: android/app/build.gradle signingConfigs.debug and buildTypes.debug;
 The sponsored "Discover" row is drawn by the launcher, not by an installable app, so no app-level debloat removes it. The lock-screen offer is kso and needs an Amazon account change. The display's `showWhenLocked` plus keep-screen-on is what keeps both out of sight; leaving any other app in front on a Fire brings them straight back.
 
 In the code: android/app/src/main/AndroidManifest.xml declares the HOME intent filter; README "Amazon's apps and ads on a Fire" records the firmware behaviour. Verified on G0W0X8089434FB34, Fire OS 7.3.3.1 (PS7331/4463), API 28.
+The same call shape works on ordinary Android, so the failure code alone does not tell you the device protects the package — check `pm disable-user` for the explicit `Cannot disable a protected package` message first.
+
+In the code: android/app/src/main/java/com/plinth/display/HomeGuardService.java is the working mitigation. Verified on G0W0X8089434FB34, Fire OS 7.3.3.1 (PS7331/4463), API 28.
