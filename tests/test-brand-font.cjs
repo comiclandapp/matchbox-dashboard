@@ -40,11 +40,13 @@ assert.ok(build.includes('<key>CFBundleName</key><string>ComicLand Workspace</st
 const png = fs.readFileSync('web/manager/icon.png');
 assert.equal(png.readUInt32BE(16), 128);
 assert.equal(png.readUInt32BE(20), 128);
-assert.ok(manager.includes('<link rel="icon" href="icon.png">'));
-assert.ok(manager.includes('<img class="logo" src="icon.png" alt="">'));
+assert.ok(manager.includes('<link rel="icon" href="icon.png?v=comicland">'));
+assert.ok(manager.includes('<img class="logo" src="icon.png?v=comicland" alt="">'));
 assert.ok(fs.statSync('mac/AppIcon.icns').size > 50000, 'AppIcon.icns is a real icon');
 assert.ok(build.includes('cp "$ROOT/mac/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"'));
 assert.ok(build.includes('<key>CFBundleIconFile</key><string>AppIcon</string>'));
 assert.ok(main.includes('NSImage(named: NSImage.applicationIconName)'));
+assert.ok(main.includes('rel.hasPrefix("/fonts/") ? "public, max-age=604800" : "no-cache"'));
+assert.match(main, /"Cache-Control": cache/);
 
 console.log('Brand: ComicLand Workspace, Giraud headings and the ComicLand app icon on the manager, bundle and menu bar');

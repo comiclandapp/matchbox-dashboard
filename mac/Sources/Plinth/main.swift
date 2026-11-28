@@ -547,7 +547,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard url.path.hasPrefix(root.path + "/"), let data = FileManager.default.contents(atPath: url.path) else {
             return .text("Not found", status: 404)
         }
-        return HTTPResponse(status: 200, headers: ["Content-Type": MIME.type(for: url.pathExtension)], body: data)
+        // App code and brand assets change with every build; do not let a browser
+        // keep a stale manager page, favicon or stylesheet. Fonts are cacheable.
+        let cache = rel.hasPrefix("/fonts/") ? "public, max-age=604800" : "no-cache"
+        return HTTPResponse(status: 200, headers: ["Content-Type": MIME.type(for: url.pathExtension),
+                                                  "Cache-Control": cache], body: data)
     }
 }
 
