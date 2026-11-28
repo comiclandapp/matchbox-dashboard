@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_guard_description">Brings the dashboard back when Home would open the tablet\'s own launcher. It reads no screen content.</string>
+</resources>
