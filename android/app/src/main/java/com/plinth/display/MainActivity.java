@@ -2,6 +2,7 @@ package com.plinth.display;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.KeyguardManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -442,6 +443,13 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         if (keepAwake) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // Fire OS draws its offers lock screen over an app that only asks to show when locked, so after a
+        // reboot the display sat behind it. Dismiss it when the tablet has no secure lock; with a PIN
+        // requestDismissKeyguard is refused and the keyguard stays.
+        KeyguardManager km = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+        if (km != null && km.isKeyguardLocked() && Build.VERSION.SDK_INT >= 26) {
+            km.requestDismissKeyguard(this, null);
+        }
         goImmersive();
         web.onResume();
         // The screen came back on (power button, or the Mac woke it): restart the page's screen timeout.

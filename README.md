@@ -68,7 +68,7 @@ adb shell settings put secure enabled_accessibility_services com.plinth.display/
 adb shell settings put secure accessibility_enabled 1
 ```
 
-**Install App on Tablet** in the Mac app does this itself (and grants the overlay permission), so a reinstall or a fresh tablet needs nothing extra. Turn it off by clearing `enabled_accessibility_services`, or in the tablet's Settings › Accessibility. Removing the offers outright is an Amazon account option (Remove Special Offers), and anything else needs root. A debloat tool can still turn off the unprotected apps, but an OTA update can bring them back.
+**Install App on Tablet** in the Mac app does this itself (and grants the overlay permission), so a reinstall or a fresh tablet needs nothing extra. After a reboot the display returns on its own, about 20 seconds after the tablet finishes booting: the app relaunches itself and dismisses the Fire's lock screen, which otherwise draws its offers ad over it. With a PIN set that dismissal is refused, so keep the tablet unsecured or expect to unlock it. Turn it off by clearing `enabled_accessibility_services`, or in the tablet's Settings › Accessibility. Removing the offers outright is an Amazon account option (Remove Special Offers), and anything else needs root. A debloat tool can still turn off the unprotected apps, but an OTA update can bring them back.
 
 ## Notes
 

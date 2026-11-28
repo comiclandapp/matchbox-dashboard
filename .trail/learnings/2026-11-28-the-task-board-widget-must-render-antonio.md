@@ -3,7 +3,7 @@ title: The task board widget must render every status the Mac sends
 author: Antonio
 date: 2026-11-28
 branch: feat/agent-dashboard
-cost: { minutes: 50, tokens: 312869 }
+cost: { minutes: 56, tokens: 328825 }
 id: l-5d366f5e
 scope: repo
 status: active
@@ -27,6 +27,7 @@ Sign every tablet build with `android/signing/matchbox-debug.jks`, committed alo
 Treat the Amazon launcher, Special Offers, Appstore and Customer Support as unremovable on Fire OS 7.3.3.1, and keep the display app in the foreground so none of them surface. The app already declares the Android home role, which works on stock Android tablets but cannot take effect here.
 Stop trying to remove `com.amazon.kindle.kso` (Special Offers) without root on this tablet. The protection is applied to the caller, so every route ends the same way, and the display's HomeGuard service is what keeps the offers out of sight.
 After a successful `adb install -r`, the Mac enables the HomeGuard accessibility service itself (appending to whatever list the tablet already has) and grants SYSTEM_ALERT_WINDOW. Anyone reinstalling, or setting up a fresh tablet, gets the Home behaviour with no manual adb.
+Call `KeyguardManager.requestDismissKeyguard` from `onResume` when the keyguard is up. Fire OS draws its offers lock screen above an activity that only declares `showWhenLocked`, so after a reboot the dashboard was resumed and running but invisible behind the ad; the Mac had been papering over it with `wm dismiss-keyguard` on wake.
 
 ## Tried and ruled out
 - Assuming the Mac's active filter is the only place cards disappear. It drops only done and deployed; every other status reaches the tablet payload.
@@ -41,6 +42,8 @@ After a successful `adb install -r`, the Mac enables the HomeGuard accessibility
 - Hoping a third-party debloater (Bingblop ADB-Root-Toolbox) would be different: it is an app that drives an existing adb/Shizuku/root channel, does not root anything, and sends the same calls as the shell user.
 - Assuming `Install App on Tablet` worked from this custom bundle. It never did: `scripts/build-agent-dashboard.sh` copied the binary, web assets and tools but no APK, so installApp reported "Tablet APK not bundled with this build" and fired nothing. The script now runs gradlew and copies `MatchboxDashboard.apk` into Resources, the way `scripts/build.sh` does.
 - Letting the script inherit `JAVA_HOME`. The default here is JDK 27, and AGP 8.2 fails on android-34's `JdkImageTransform` jlink step with it. The script now prefers a JDK 17–21 (`JAVA_HOME_17`, the Homebrew 17, then Android Studio's `jbr-21`), overriding an inherited value on purpose.
+- Relying on `android:showWhenLocked` plus `setShowWhenLocked(true)`, which is enough on stock Android and was already in place. The resumed activity sat behind the offers screen anyway.
+- Assuming the app had not started. `dumpsys activity` showed it resumed with a fresh process, so the fix belonged in the activity, not in the boot receiver.
 
 ## Watch out
 When a card is missing from the tablet, it is one of three things: not on the NAS board, bucketed done/deployed on the Mac, or in a status with no tab. Check which before touching the data source.
@@ -58,3 +61,6 @@ In the code: android/app/src/main/java/com/plinth/display/HomeGuardService.java 
 `enabled_accessibility_services` is a colon-separated list; replacing it silently turns off a user's other accessibility services. Read it, append, and set `accessibility_enabled=1` separately. Verify a reinstall end to end by clearing the setting first: a no-op install is easy to mistake for success.
 
 In the code: mac/Sources/Plinth/ADB.swift `enableHomeGuard` and its call in `installApp`; scripts/build-agent-dashboard.sh APK build and `JAVA_HOME` selection; README "Amazon's apps and ads on a Fire". Verified on G0W0X8089434FB34 with `/api/action {"action":"install"}`: the list went from empty to HomeGuardService, `lastUpdateTime` advanced, and Home returned to the dashboard.
+Dismissal only works on an unsecured tablet; with a PIN `requestDismissKeyguard` is refused and someone has to unlock it. Expect roughly 20 seconds after `sys.boot_completed` before the dashboard appears — polling immediately shows a white screen and looks like a failure.
+
+In the code: android/app/src/main/java/com/plinth/display/MainActivity.java `onResume`; BootReceiver relaunches the activity after boot. Verified on G0W0X8089434FB34: reboot, ~47 s to boot, dashboard visible with no ad, Home still returned to the display.
