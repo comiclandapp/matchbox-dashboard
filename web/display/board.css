@@ -8,13 +8,13 @@ body.board-mode #task-board { display: flex; flex-direction: column; min-height:
 /* Board panel: the public board's tokens — ComicLand blue and the blog's
    neutrals, Giraud only for the wordmark/heading, sans for card text. */
 #task-board {
-  --b-blue: #067ab5; --b-deep: #045f8f; --b-pale: #e6f2f9; --b-light: #a9d7f0;
+  --b-blue: #067ab5; --b-deep: #033752; --b-pale: #e6f2f9; --b-light: #a9d7f0;
   --b-ink: #1b2a34; --b-muted: #5d7280; --b-line: #dbe4ea; --b-page: #f4f8fb;
   --b-surface: #fff; --b-column: #eaf1f6;
   background: var(--b-page); color: var(--b-ink); overflow: hidden;
 }
 body.night #task-board {
-  --b-blue: #4aa8d8; --b-deep: #033f5f; --b-pale: #16303d; --b-light: #a9d7f0;
+  --b-blue: #4aa8d8; --b-deep: #033752; --b-pale: #16303d; --b-light: #a9d7f0;
   --b-ink: #e6f2f9; --b-muted: #9db6c4; --b-line: #24404f; --b-page: #0b1a24;
   --b-surface: #122a38; --b-column: #16303d;
 }
