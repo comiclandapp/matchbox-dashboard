@@ -1,12 +1,11 @@
 # Agent desk
 
 ComicLand Workspace shows one row per active Claude Code, Codex and DeepSeek session
-in the right-hand panel below the clock, in place of the feed cards. It is always on
-in this build; there is no toggle. The clock stays above it, and the left half keeps
-the system metrics unless the ComicLand task board is on. The list scrolls when more
-sessions are running than fit, with the latest results pinned beneath it; a desk with
-no session keeps a quiet row. Tap any row to see that desk's recent sessions. Away
-mode shows the clock and its weather glance only.
+in the left-hand panel. It is always on in this build; there is no toggle. The clock
+and the ComicLand task board share the right column, with the board below the clock.
+The list scrolls when more sessions are running than fit, with the latest results
+pinned beneath it; a desk with no session keeps a quiet row. Tap any row to see that
+desk's recent sessions. Away mode shows the clock and its weather glance only.
 
 ComicLand Workspace is the product name in the manager and the menu. The bundle path
 and ID stay `Matchbox Agent Dashboard.app` / `com.plinth.agents.mac` so an existing
@@ -181,9 +180,8 @@ node --check web/display/agents.js
 
 ## ComicLand task board
 
-Enable **Manager → Agent desk → Show ComicLand task board** to fill the left half with
-tasks in place of the system metrics. The clock and agent desk stay on the right; the
-metrics tiles and the task board each own the left half, and away mode hands the full
+Enable **Manager → Agent desk → Show ComicLand task board** to show tasks in the right
+column below the clock. The agent desk owns the left half. Away mode hands the full
 screen back to the clock.
 
 The Mac reads `https://board.comicland.net/data.json` every minute and revalidates

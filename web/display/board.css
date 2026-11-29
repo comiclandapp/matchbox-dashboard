@@ -1,9 +1,9 @@
-/* The board takes the left half; the clock and cards stay on the right. */
+/* The task board sits under the clock on the right; the agent desk owns the left half. */
 body.board-mode #metrics { display: none; }
 /* Compact metrics leaves the board an unusably narrow column, so give it an even split. */
 body.board-mode.compact:not(.standby) #stage { grid-template-columns: 1fr 1fr; }
 #task-board[hidden] { display: none; }
-body.board-mode #task-board { display: flex; flex-direction: column; min-height: 0; padding: 20px 22px 13px; min-width: 0; border-radius: 30px 26px 26px 30px; }
+body.board-mode #task-board { display: flex; flex-direction: column; min-height: 0; padding: 20px 22px 13px; min-width: 0; border-radius: 26px 26px 30px 26px; }
 
 /* Board panel: the public board's tokens — ComicLand blue and the blog's
    neutrals, Giraud only for the wordmark/heading, sans for card text. */
@@ -20,7 +20,7 @@ body.night #task-board {
 }
 /* The deep-blue band is the board's sidebar-like surface. */
 .board-heading { display: flex; justify-content: space-between; align-items: center; flex: none;
-  background: var(--b-deep); margin: -20px -22px 0; padding: 16px 22px 12px; border-radius: 30px 26px 0 0; }
+  background: var(--b-deep); margin: -20px -22px 0; padding: 16px 22px 12px; border-radius: 26px 26px 0 0; }
 .board-heading h2 { font-family: "Giraud", var(--font); font-size: 30px; letter-spacing: .5px; margin-top: 3px; color: #fff; }
 #task-board .agent-eyebrow { font-family: "Giraud", var(--font); color: var(--b-light); }
 #board-refresh { background: #ffffff1f; border: 0; color: #fff; font-size: 26px; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; }

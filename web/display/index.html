@@ -12,7 +12,7 @@
 <body class="day agent-mode">
 <div id="backdrop"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 <main id="stage">
-  <!-- LEFT: Mac system metrics -->
+  <!-- LEFT: Mac system metrics (hidden while the agent desk is on) -->
   <section id="metrics">
     <div class="glass tile tappable" id="t-cpu" style="--accent: var(--cpu)">
       <div class="tile-head"><span class="ico" data-icon="cpu"></span><span class="label">CPU</span><span class="aside" id="cpu-aside"></span></div>
@@ -56,15 +56,18 @@
     </div>
   </section>
 
-  <section class="glass" id="task-board" hidden aria-label="Task board">
-    <div class="board-heading"><div><div class="agent-eyebrow">COMICLAND WORKSPACE</div><h2>Task board</h2></div><button id="board-refresh" type="button" aria-label="Refresh board view">↻</button></div>
-    <div id="board-tabs" role="group" aria-label="Task status"></div>
-    <div id="board-message" role="status"></div>
-    <div id="board-tasks"></div>
-    <div id="board-footnote"></div>
+
+
+  <!-- LEFT: agent desk -->
+  <section class="glass" id="agent-desk" hidden aria-label="Agent desk">
+    <div class="agent-heading"><div><div class="agent-eyebrow">YOUR LOCAL WORKFORCE</div><h1>Agent desk</h1></div><span id="agent-live">Connecting</span></div>
+    <div id="agent-attention" role="status"></div>
+    <div id="agent-rows"></div>
+    <div class="agent-recent"><div class="agent-eyebrow">LATEST RESULTS</div><div id="agent-results"></div></div>
+    <div id="agent-footnote">Local metadata · updates every 5 seconds</div>
   </section>
 
-  <!-- RIGHT: clock + cycling info cards (or the agent desk) -->
+  <!-- RIGHT: clock + task board / info cards -->
   <section id="info">
     <div class="glass" id="clock">
       <div class="clock-main tappable" id="clock-main">
@@ -75,12 +78,13 @@
       <div class="glance tappable" id="glance"></div>
       <div class="conn" id="conn">Reconnecting to Mac…</div>
     </div>
-    <section class="glass" id="agent-desk" hidden aria-label="Agent desk">
-      <div class="agent-heading"><div><div class="agent-eyebrow">YOUR LOCAL WORKFORCE</div><h1>Agent desk</h1></div><span id="agent-live">Connecting</span></div>
-      <div id="agent-attention" role="status"></div>
-      <div id="agent-rows"></div>
-      <div class="agent-recent"><div class="agent-eyebrow">LATEST RESULTS</div><div id="agent-results"></div></div>
-      <div id="agent-footnote">Local metadata · updates every 5 seconds</div>
+
+    <section class="glass" id="task-board" hidden aria-label="Task board">
+      <div class="board-heading"><div><div class="agent-eyebrow">COMICLAND WORKSPACE</div><h2>Task board</h2></div><button id="board-refresh" type="button" aria-label="Refresh board view">↻</button></div>
+      <div id="board-tabs" role="group" aria-label="Task status"></div>
+      <div id="board-message" role="status"></div>
+      <div id="board-tasks"></div>
+      <div id="board-footnote"></div>
     </section>
     <div class="glass" id="card">
       <div class="card-head">
