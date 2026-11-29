@@ -22,6 +22,10 @@ assert.match(style, /font-family: "Giraud"; src: url\("\/fonts\/giraud-p9-bold\.
 const board = fs.readFileSync('web/display/board.css', 'utf8');
 assert.match(board, /\.board-heading h2 \{ font-family: "Giraud"/);
 assert.match(board, /#task-board \.agent-eyebrow \{ font-family: "Giraud"/);
+assert.ok(board.includes('--b-blue: #067ab5'), 'ComicLand blue');
+assert.ok(board.includes('--b-page: #f4f8fb'), 'board page neutral');
+assert.ok(board.includes('--b-deep: #033f5f'), 'night header band is the darker blue');
+assert.ok(board.includes('.board-task {') && board.includes('background: var(--b-surface)'), 'board cards use the surface token');
 
 const agents = fs.readFileSync('web/display/agents.css', 'utf8');
 assert.match(agents, /\.agent-heading h1 \{ font-family: "Giraud"/);
