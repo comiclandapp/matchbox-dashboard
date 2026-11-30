@@ -1,4 +1,4 @@
-/* The task board sits under the clock on the right; the agent desk owns the left half. */
+/* The task board sits under the clock in the left column; the agent desk owns the right half. */
 body.board-mode #metrics { display: none; }
 /* Compact metrics leaves the board an unusably narrow column, so give it an even split. */
 body.board-mode.compact:not(.standby) #stage { grid-template-columns: 1fr 1fr; }
