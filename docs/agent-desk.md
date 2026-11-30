@@ -7,9 +7,10 @@ The list scrolls when more sessions are running than fit, with the latest result
 pinned beneath it; a desk with no session keeps a quiet row. Tap any row to see that
 desk's recent sessions. Away mode shows the clock and its weather glance only.
 
-ComicLand Workspace is the product name in the manager and the menu. The bundle path
-and ID stay `Matchbox Agent Dashboard.app` / `com.plinth.agents.mac` so an existing
-install, the login item and the custom-build update guard keep working.
+ComicLand Workspace is the product name in the manager and the menu. The bundle is
+`Agent Dashboard.app` and the ID stays `com.plinth.agents.mac`, which is what the
+custom-build update guard checks. Renaming the bundle means re-adding the login item,
+since it points at the old bundle path.
 
 ## Brand and font
 
@@ -52,8 +53,8 @@ screen and board settings.
 
 This Mac-only build needs Xcode command-line tools and a JDK 17–21 for the tablet
 app. It rebuilds `MatchboxDashboard.apk` from `android/`, bundles it inside
-`build/Matchbox Agent Dashboard.app`, and creates that app without replacing your
-original one. Quit the
+`build/Agent Dashboard.app` and installs it to `/Applications/Agent Dashboard.app`.
+Quit the
 original before launching this copy: both use port 8787 and the existing Plinth
 settings. Your installed Android WebView continues to work; no new APK is needed.
 The custom bundle disables upstream updates so installing a release cannot erase

@@ -246,7 +246,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    /// The app was renamed (Plinth.app → Matchbox Dashboard.app). A login item still points at the old path,
+    /// The app was renamed (Plinth.app → Matchbox Dashboard.app → Agent Dashboard). A login item still points at the old path,
     /// so re-register it once from wherever this copy lives.
     func migrateLoginItem() {
         let key = "loginItemPath", here = Bundle.main.bundlePath
