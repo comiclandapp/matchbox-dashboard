@@ -27,9 +27,12 @@ assert.doesNotMatch(manager, /id="btn-next"/);
 assert.doesNotMatch(manager, /data-key="agents\.enabled"/);
 assert.doesNotMatch(manager, /data-key="cycleSeconds"/);
 
-// Away mode is the clock and weather, never the retired card stack.
+// Away mode is the clock and weather, never the retired card stack. The stage collapses
+// to one column so the clock fills it.
 assert.doesNotMatch(agentsCss, /body\.agent-mode\.standby #card/);
-assert.match(agentsCss, /body\.agent-mode\.standby #info \{ grid-template-rows: 1fr; \}/);
+assert.match(agentsCss, /body\.agent-mode\.standby #stage \{ grid-template-columns: 1fr; grid-template-rows: 1fr; \}/);
+// A locked Mac is still up, so only real sleep or logout raises standby (row #375).
+assert.match(app, /presence === "sleeping" \|\| presence === "loggedOut" \|\| presence === "quitting"/);
 assert.match(displayIndex, /<body class="day agent-mode">/);
 assert.doesNotMatch(app, /directSports/);
 assert.match(app, /function buildSlides\(\) \{\n    \/\/ This build shows the agent desk/);
