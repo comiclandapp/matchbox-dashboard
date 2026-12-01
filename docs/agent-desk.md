@@ -36,8 +36,11 @@ headlines, YouTube, anime, Bluesky, Steam, exchange, kanji, radar and Slickdeals
 services are not started, and their code stays in the tree for the upstream
 dashboard.
 
-When the Mac is asleep, locked or unreachable, the display keeps the clock, the away
-message and the weather glance; it does not fall back to the cards. The card code is
+When the Mac is asleep, logged out or unreachable, the display keeps the clock, the
+away message and the weather glance; it does not fall back to the cards. A locked Mac
+is still up, so it deliberately does **not** raise standby: the agent desk and task
+board stay visible on the tablet while the screen is locked (Tony's call, privacy
+tradeoff accepted). The Mac's lock settings are untouched. The card code is
 still shipped and hidden behind `agent-mode` so an upstream merge remains possible,
 but nothing in this build can turn it back on.
 

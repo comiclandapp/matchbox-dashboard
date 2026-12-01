@@ -61,8 +61,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var updateItem = NSMenuItem()
     var currentPort: Int = 0
     var currentLocalOnly = false
+    /// Held for the app's lifetime so App Nap can't throttle the HTTP server or the adb bridge while the
+    /// Mac's display is asleep. It allows idle system sleep, so the Mac still sleeps and Presence announces it.
+    private var serveActivity: NSObjectProtocol?
 
     func applicationDidFinishLaunching(_ n: Notification) {
+        serveActivity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep,
+                                                              reason: "Serving the tablet dashboard")
         Appearance.shared.start()
         Presence.shared.start()
         MetricsCollector.shared.start()

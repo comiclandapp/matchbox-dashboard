@@ -289,7 +289,11 @@
       document.body.classList.remove("offline");
       lastMetrics = j.m || lastMetrics;
       presence = j.presence || "awake";
-      if (presence !== "awake") { awakeStreak = 0; enterStandby(presence); }
+      // A locked Mac is still up, and Tony's call is that the board stays visible on the
+      // tablet while it is locked. Only real sleep or logout raises standby; a lost
+      // connection is handled below as "unreachable".
+      var away = presence === "sleeping" || presence === "loggedOut" || presence === "quitting";
+      if (away) { awakeStreak = 0; enterStandby(presence); }
       else if (standby && ++awakeStreak >= 2) exitStandby();
       if (j.m && j.m.t) clockOffset = j.m.t - Date.now();
       if (j.tz) tz = j.tz;
@@ -334,7 +338,7 @@
       if (window.BoardDesk) window.BoardDesk.disconnected();
       if (failures >= 3) document.body.classList.add("offline");
       // Mac gone quiet for 20 s without saying goodbye (unplugged, crashed, slept before we heard): standby too.
-      if (!standby && Date.now() - lastOkAt > 20000) enterStandby(presence === "awake" ? "unreachable" : presence);
+      if (!standby && Date.now() - lastOkAt > 20000) enterStandby(presence === "awake" || presence === "locked" ? "unreachable" : presence);
     }).then(function () { lastSettled = Date.now(); pollTimer = setTimeout(pollMetrics, 1000); });
   }
   // Safety net: if the poll loop ever stalls (e.g. a request swallowed by an interrupted reload), restart it.
