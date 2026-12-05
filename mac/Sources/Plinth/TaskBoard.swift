@@ -62,8 +62,10 @@ final class TaskBoard: NSObject, URLSessionTaskDelegate {
     private var etag: String?
     private var cache: [String: Any] = ["loading": true, "cards": [], "counts": [:]]
     private lazy var session = URLSession(configuration: .ephemeral, delegate: self, delegateQueue: nil)
-    // Credentials from the board's existing login file are sent only to this fixed HTTPS origin.
-    private let endpoint = URL(string: "https://board.comicland.net/data.json")!
+    // Credentials from the board's existing login file are sent only to this fixed loopback origin.
+    // The tunnel serves the board on the Mac, so the board login never leaves the machine and
+    // Cloudflare Access in front of the public host never sees it. Redirects are refused below.
+    private let endpoint = URL(string: "http://127.0.0.1:8094/data.json")!
 
     func start() {
         let t = DispatchSource.makeTimerSource(queue: queue)

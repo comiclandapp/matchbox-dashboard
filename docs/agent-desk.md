@@ -188,8 +188,11 @@ Enable **Manager → Agent desk → Show ComicLand task board** to show tasks in
 column below the clock. The agent desk owns the left half. Away mode hands the full
 screen back to the clock.
 
-The Mac reads `https://board.comicland.net/data.json` every minute and revalidates
-with the board's ETag. This is the canonical NAS service, not the older checked-in
+The Mac reads `http://127.0.0.1:8094/data.json` every minute and revalidates
+with the board's ETag. That is the tunnel's loopback address on the Mac: Cloudflare
+Access fronts the public `board.comicland.net` host, so the dashboard asks the local
+tunnel directly and the board login never crosses the network. The tunnel serves the
+canonical NAS service, not the older checked-in
 `website/dist/data.json` snapshot. Configure **Board login file** with the existing
 `~/comicland-coord/work/board-nas-login.txt` file. Its `Username: ` and `Password: `
 lines are read only by the Mac process. No credentials are written to config,
