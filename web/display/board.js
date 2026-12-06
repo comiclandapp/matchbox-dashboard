@@ -6,6 +6,21 @@
   function el(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function html(id, value) { if (el(id).innerHTML !== value) el(id).innerHTML = value; }
+  function pretty(s) { return String(s == null ? "" : s).replace(/[-_]+/g, " ").replace(/\b\w/g, function (m) { return m.toUpperCase(); }); }
+  // Every active card must land on a tab. The four canonical buckets keep their
+  // order and labels; a status the board starts emitting later (or a legacy
+  // bucket such as next/postponed) gets its own tab instead of disappearing
+  // from the tablet while its count still shows in the payload.
+  function tabsFor(cards) {
+    var tabs = groups.slice(), seen = {};
+    groups.forEach(function (g) { seen[g[0]] = true; });
+    cards.forEach(function (c) {
+      if (!c || !c.status || seen[c.status]) return;
+      seen[c.status] = true;
+      tabs.push([c.status, labels[c.status] || pretty(c.status)]);
+    });
+    return tabs;
+  }
   // A scheduled row says when an agent may start. The Mac never acts on this;
   // it is the coordinator's state, shown so the desk can see why a task waits.
   function startTime(c) {
@@ -37,8 +52,8 @@
   function render() {
     if (!enabled) return;
     var counts = data && data.counts || {}, cards = data && data.cards || [];
-    html("board-tabs", groups.map(function (g) {
-      return '<button type="button" data-status="' + g[0] + '" aria-pressed="' + (selected === g[0]) + '">' + g[1] + '<b>' + (counts[g[0]] || 0) + '</b></button>';
+    html("board-tabs", tabsFor(cards).map(function (g) {
+      return '<button type="button" data-status="' + esc(g[0]) + '" aria-pressed="' + (selected === g[0]) + '">' + esc(g[1]) + '<b>' + (counts[g[0]] || 0) + '</b></button>';
     }).join(""));
     var stale = data && data.checkedAt && Date.now() - data.checkedAt > 90000;
     el("board-message").textContent = lastError || (data && data.error) || (stale ? "No recent refresh · showing last loaded tasks" : "");
