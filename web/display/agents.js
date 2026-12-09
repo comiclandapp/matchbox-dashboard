@@ -21,8 +21,21 @@
   }
   // Which of the three desks a session reports under; Claude Code sessions running DeepSeek count as DeepSeek.
   function group(s) { return belongs(s, "deepseek") ? "deepseek" : s.runner; }
+  // A finished turn is a result, not a live status. An old failure must not sit at the
+  // top of the desk or count as "needs you" after the session ended — the task it
+  // belonged to may already be merged. Only a fresh terminal state is still current.
+  var RESULT_FRESH_MS = 15 * 60 * 1000;
+  function terminal(st) { return st === "completed" || st === "failed" || st === "stopped"; }
+  function fresh(s, now) { return now - (s.updatedAt || 0) <= RESULT_FRESH_MS; }
+  function needsAttention(s, now) {
+    var st = effective(s, now);
+    if (st === "failed") return fresh(s, now);
+    return st === "waiting" || (st === "stale" && s.reportedState === "waiting");
+  }
   // Prefer an actionable session, then work in progress, then the newest observation.
-  function rank(s, now) { var st = effective(s, now); return st === "waiting" || st === "failed" || (st === "stale" && s.reportedState === "waiting") ? 0 : st === "running" ? 1 : 2; }
+  function rank(s, now) { return needsAttention(s, now) ? 0 : effective(s, now) === "running" ? 1 : 2; }
+  // Live desk rows show current activity; aged terminal sessions stay in Recent results.
+  function live(s, now) { var st = effective(s, now); return !terminal(st) || fresh(s, now); }
   function row(runner, s, now) {
     var state = s ? effective(s, now) : "unknown";
     var label = names[runner] || runner || "Agent";
@@ -42,8 +55,8 @@
     document.body.classList.toggle("agent-mode", enabled);
     el("agent-desk").hidden = !enabled;
     if (!enabled) return;
-    var now = data.updatedAt || Date.now(), all = data.sessions || [];
-    var attention = all.filter(function (s) { var st = effective(s, now); return st === "waiting" || st === "failed" || (st === "stale" && s.reportedState === "waiting"); });
+    var now = data.updatedAt || Date.now(), all = (data.sessions || []).filter(function (s) { return live(s, now); });
+    var attention = all.filter(function (s) { return needsAttention(s, now); });
     var running = all.filter(function (s) { return effective(s, now) === "running"; }).length;
     el("agent-live").textContent = data.loading ? "Reading activity…" : running + " working";
     el("agent-attention").className = attention.length ? "needs-you" : "all-clear";
