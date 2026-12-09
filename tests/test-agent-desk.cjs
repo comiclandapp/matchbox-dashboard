@@ -38,6 +38,23 @@ desk.render({ updatedAt: now, sessions: [{ id: 'deep', runner: 'claude', model: 
 assert.match(nodes.get('agent-rows').innerHTML, /deepseek-flash via Claude Code/);
 assert.match(desk.detail('deepseek'), /Coordinator/);
 assert.doesNotMatch(desk.detail('claude'), /Coordinator/);
+// A failed turn from yesterday is history, not a current blocker: #610's old
+// ipad-610 session must not outrank live work, count as attention, or keep a live row.
+desk.render({ updatedAt: now, sessions: [
+  { id: 'oldfail', runner: 'claude', project: 'ipad-610', state: 'failed', updatedAt: now - 22 * 3600 * 1000, source: 'report' },
+  { id: 'live', runner: 'claude', project: 'matchbox-dashboard', state: 'running', updatedAt: now, startedAt: now - 60000, source: 'report' }
+], recent: [] });
+assert.equal(nodes.get('agent-attention').textContent, 'No reported blockers');
+assert.doesNotMatch(nodes.get('agent-rows').innerHTML, /ipad-610/);
+assert.match(nodes.get('agent-rows').innerHTML, /matchbox-dashboard/);
+assert.doesNotMatch(nodes.get('agent-attention').textContent, /need attention/);
+// A fresh failure is still a current blocker and sorts above running work.
+desk.render({ updatedAt: now, sessions: [
+  { id: 'newfail', runner: 'codex', project: 'sync-broke', state: 'failed', updatedAt: now - 60000, source: 'report' },
+  { id: 'live', runner: 'claude', project: 'matchbox-dashboard', state: 'running', updatedAt: now, source: 'report' }
+], recent: [] });
+assert.match(nodes.get('agent-attention').textContent, /^1 need attention/);
+assert.ok(nodes.get('agent-rows').innerHTML.indexOf('sync-broke') < nodes.get('agent-rows').innerHTML.indexOf('matchbox-dashboard'));
 desk.disconnected();
 assert.equal(nodes.get('agent-live').textContent, 'Connection lost');
 desk.render(null);
