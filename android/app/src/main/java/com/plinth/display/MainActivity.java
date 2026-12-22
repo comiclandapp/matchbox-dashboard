@@ -1,10 +1,16 @@
 package com.plinth.display;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.KeyguardManager;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.net.nsd.NsdManager;
@@ -74,6 +80,11 @@ public class MainActivity extends Activity {
     private NsdManager nsd;
     private NsdManager.DiscoveryListener discovery;
 
+    private CameraStreamer camera;
+    private TextView camBadge;
+    private volatile int rotationDegrees = 0;
+    private long permissionAskedAt = 0;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -120,6 +131,7 @@ public class MainActivity extends Activity {
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
 
         root.addView(buildWaitingView(), new FrameLayout.LayoutParams(-1, -1));
+        root.addView(buildCameraBadge());
 
         // Connection settings: long-press the waiting screen, or long-press the dashboard's top-left corner (handled in the page).
         waiting.setOnLongClickListener(v -> { showSettings(); return true; });
@@ -128,6 +140,74 @@ public class MainActivity extends Activity {
         nsd = (NsdManager) getSystemService(Context.NSD_SERVICE);
         startDiscovery();
         probeAndLoad();
+        updateRotation();
+        camera = new CameraStreamer(this, new CameraHost());
+        IntentFilter wakeFilter = new IntentFilter(Intent.ACTION_SCREEN_ON);
+        wakeFilter.addAction(Intent.ACTION_USER_PRESENT);
+        registerReceiver(wakeReceiver, wakeFilter);
+        updateUsbLock(registerReceiver(batteryReceiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)));
+        camera.start();
+    }
+
+    // ---------- Tablet camera (used as a webcam by the Mac) ----------
+
+    private View buildCameraBadge() {
+        camBadge = new TextView(this);
+        camBadge.setText("\u25CF  Camera on");
+        camBadge.setTextColor(Color.WHITE);
+        camBadge.setTextSize(15);
+        camBadge.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        float dp = getResources().getDisplayMetrics().density;
+        camBadge.setPadding((int) (14 * dp), (int) (5 * dp), (int) (14 * dp), (int) (6 * dp));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(0xE6D7263D);
+        bg.setCornerRadius(40 * dp);
+        camBadge.setBackground(bg);
+        camBadge.setElevation(8 * dp);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        lp.topMargin = (int) (6 * dp);
+        camBadge.setLayoutParams(lp);
+        camBadge.setVisibility(View.GONE);
+        return camBadge;
+    }
+
+    private void updateRotation() {
+        try { rotationDegrees = getWindowManager().getDefaultDisplay().getRotation() * 90; } catch (Exception ignored) {}
+    }
+
+    @Override public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        updateRotation();
+    }
+
+    private void applyKeepAwake() {
+        boolean on = keepAwake || (camera != null && camera.isActive());
+        Window w = getWindow();
+        if (on) w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else w.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        root.setKeepScreenOn(on);
+    }
+
+    private class CameraHost implements CameraStreamer.Host {
+        @Override public boolean hasPermission() {
+            return checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+        }
+        @Override public void requestPermission() {
+            ui.post(() -> {
+                long now = android.os.SystemClock.elapsedRealtime();
+                if (now - permissionAskedAt < 30000 || hasPermission()) return;
+                permissionAskedAt = now;
+                requestPermissions(new String[]{Manifest.permission.CAMERA}, 7);
+            });
+        }
+        @Override public void onActiveChanged(boolean active) {
+            ui.post(() -> {
+                camBadge.setVisibility(active ? View.VISIBLE : View.GONE);
+                // A webcam that switches itself off mid-call isn't much use: stay awake while streaming.
+                applyKeepAwake();
+            });
+        }
+        @Override public int displayRotation() { return rotationDegrees; }
     }
 
     private View buildWaitingView() {
@@ -156,6 +236,8 @@ public class MainActivity extends Activity {
         waitingDetail.setGravity(Gravity.CENTER);
         waitingDetail.setLineSpacing(0, 1.25f);
         waitingDetail.setText("Make sure Matchbox Dashboard is running on the Mac and the USB cable is connected.\n"
+                + "If the tablet asks “Allow USB debugging?”, tick Always allow and tap Allow.\n"
+                + "No prompt? Unplug the cable and plug it back in.\n"
                 + "Using Wi-Fi instead? Long-press anywhere here to enter the Mac’s address.");
 
         waiting.addView(title);
@@ -272,11 +354,34 @@ public class MainActivity extends Activity {
         web.setVisibility(show ? View.INVISIBLE : View.VISIBLE);
     }
 
+    /**
+     * The cached dashboard only works if the WebView kept its scripts and styles too. If they were evicted the page
+     * "loads" but stays black (unstyled, no script) and never recovers. Only show the cached copy once it has
+     * actually started; otherwise stay on the waiting screen, which says what to check, and keep looking for the Mac.
+     */
+    private void checkOfflineCopy() {
+        ui.postDelayed(() -> {
+            if (!offlineCopy || currentBase == null) return;
+            web.evaluateJavascript("!!(window.plinth && window.PlinthCore && document.getElementById('stage'))", ok -> {
+                if (!offlineCopy) return;
+                if ("true".equals(ok)) { showWaiting(false); return; }
+                currentBase = null; offlineCopy = false;
+                emptyProbes = -1000;              // the cache is no use: don't load it again
+                web.stopLoading();
+                web.loadUrl("about:blank");
+                showWaiting(true);
+                ui.removeCallbacks(retryProbe);
+                ui.postDelayed(retryProbe, 2000);
+            });
+        }, 1500);
+    }
+
     private class Client extends WebViewClient {
         @Override public void onPageFinished(WebView view, String url) {
             if (loadFailed || currentBase == null || !url.startsWith(currentBase)) return;
+            if (offlineCopy) { checkOfflineCopy(); return; }
             showWaiting(false);
-            if (!offlineCopy) prefs.edit().putString("lastBase", currentBase).apply();
+            prefs.edit().putString("lastBase", currentBase).apply();
         }
 
         @Override public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError err) {
@@ -387,10 +492,7 @@ public class MainActivity extends Activity {
         public void setKeepAwake(final boolean on) {
             ui.post(() -> {
                 keepAwake = on;
-                Window w = getWindow();
-                if (on) w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                else w.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                root.setKeepScreenOn(on);
+                applyKeepAwake();
             });
         }
 
@@ -414,7 +516,14 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public String version() { return "1.4"; }
+        public String version() {
+            // From the installed package, so it can't fall behind build.gradle's versionName.
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return "1.6"; }
+        }
+
+        /** True while the Mac is using the tablet's camera. */
+        @JavascriptInterface
+        public boolean cameraActive() { return camera != null && camera.isActive(); }
     }
 
     // ---------- Fullscreen / lifecycle ----------
@@ -442,7 +551,8 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        if (keepAwake) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        applyKeepAwake();
+        updateRotation();
         // Fire OS draws its offers lock screen over an app that only asks to show when locked, so after a
         // reboot the display sat behind it. Dismiss it when the tablet has no secure lock; with a PIN
         // requestDismissKeyguard is refused and the keyguard stays.
@@ -452,10 +562,48 @@ public class MainActivity extends Activity {
         }
         goImmersive();
         web.onResume();
-        // The screen came back on (power button, or the Mac woke it): restart the page's screen timeout.
-        web.evaluateJavascript("window.plinthResumed && window.plinthResumed()", null);
-        if (currentBase == null) probeAndLoad(); else scheduleWatchdog();
+        woke();
     }
+
+    /**
+     * The screen came back on or the tablet was unlocked (the display shows over the lock screen, so a lock and
+     * unlock doesn't always pause it). After hours asleep the USB link and the page's poll loop can take a moment,
+     * and a page left saying "Can't reach the Mac" must not stay that way: tell the page to poll now, look for the
+     * Mac at once, and give the page 10 s to report in before reloading it.
+     */
+    private void woke() {
+        // Restart the page's screen timeout and its grace period, and have it poll at once.
+        web.evaluateJavascript("window.plinthResumed && window.plinthResumed()", null);
+        long now = android.os.SystemClock.elapsedRealtime();
+        lastHeartbeat = Math.max(lastHeartbeat, now - 20000);
+        if (currentBase == null || offlineCopy) { probeAndLoad(); return; }
+        ui.removeCallbacks(watchdog);
+        ui.postDelayed(watchdog, 1000);
+    }
+    /**
+     * While plugged into a computer's USB port, keep the CPU (not the screen) awake. Fire OS otherwise suspends a
+     * locked tablet even on USB power, the adb link to the Mac goes "offline" and the USB forward with it, and after
+     * a long lock the dashboard could come back saying "Can't reach the Mac". On a wall charger or battery nothing
+     * is held.
+     */
+    private android.os.PowerManager.WakeLock usbLock;
+    private void updateUsbLock(Intent battery) {
+        int plugged = battery == null ? 0 : battery.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0);
+        boolean want = plugged == android.os.BatteryManager.BATTERY_PLUGGED_USB;
+        if (usbLock == null) {
+            usbLock = ((android.os.PowerManager) getSystemService(Context.POWER_SERVICE))
+                    .newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "plinth:usb-link");
+            usbLock.setReferenceCounted(false);
+        }
+        if (want && !usbLock.isHeld()) usbLock.acquire();
+        else if (!want && usbLock.isHeld()) usbLock.release();
+    }
+    private final BroadcastReceiver batteryReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) { updateUsbLock(i); }
+    };
+    private final BroadcastReceiver wakeReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) { if (web != null) woke(); }
+    };
 
     @Override protected void onPause() {
         web.onPause();
@@ -465,8 +613,11 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         ui.removeCallbacksAndMessages(null);
+        try { unregisterReceiver(wakeReceiver); unregisterReceiver(batteryReceiver); } catch (Exception ignored) {}
+        if (usbLock != null && usbLock.isHeld()) usbLock.release();
         try { if (nsd != null && discovery != null) nsd.stopServiceDiscovery(discovery); } catch (Exception ignored) {}
         io.shutdownNow();
+        if (camera != null) camera.stop();
         web.destroy();
         super.onDestroy();
     }

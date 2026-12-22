@@ -143,7 +143,7 @@ body.night .glass::after { display: none; }
 .spark { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 62px; display: block; }
 
 .bar { height: 14px; border-radius: 7px; background: var(--track); margin-top: 16px; overflow: hidden; position: relative; }
-.bar .fill { height: 100%; border-radius: 7px; background: var(--accent); width: 0; transition: width 1s ease; }
+.bar .fill { height: 100%; border-radius: 7px; background: var(--accent); width: 0; transition: width 0.25s ease-out; }
 .bar .fill.hot { background: var(--up); }
 .io { font-size: 17px; font-weight: 600; color: var(--text-3); margin-top: 10px; white-space: nowrap; }
 
@@ -189,7 +189,7 @@ body.offline #metrics { opacity: 0.45; transition: opacity 0.6s; }
 .slide { pointer-events: none; }   /* the hidden layer (the previous card) must not catch taps */
 .slide.show { opacity: 1; transform: none; pointer-events: auto; }
 .progress { height: 3px; margin: 0 26px 10px; border-radius: 2px; background: var(--track); overflow: hidden; flex: none; position: relative; z-index: 1; }
-.progress div { height: 100%; width: 0; background: var(--text-3); border-radius: 2px; }
+.progress div { height: 100%; width: 100%; background: var(--text-3); border-radius: 2px; transform: scaleX(0); transform-origin: 0 50%; }
 
 /* Weather slide */
 .wx-now { display: flex; align-items: center; gap: 12px; }
@@ -348,7 +348,7 @@ body.night .panel { background: transparent; box-shadow: inset 0 0 0 1.5px var(-
 .chart { width: 100%; height: 120px; display: block; }
 .cores { display: flex; align-items: flex-end; gap: 6px; height: 92px; }
 .cores .c { flex: 1; height: 100%; background: var(--track); border-radius: 6px; position: relative; overflow: hidden; }
-.cores .c i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--cpu); border-radius: 6px; transition: height 0.8s ease; }
+.cores .c i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--cpu); border-radius: 6px; transition: height 0.25s ease-out; }
 .applist { display: flex; flex-direction: column; }
 .app { display: flex; align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--divider); }
 .app:last-child { border-bottom: 0; }
@@ -358,11 +358,11 @@ body.night .panel { background: transparent; box-shadow: inset 0 0 0 1.5px var(-
 .app .an { flex: 1; min-width: 0; }
 .app .an b { display: block; font-size: 20px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app .an .bar2 { height: 6px; border-radius: 3px; background: var(--track); margin-top: 5px; overflow: hidden; }
-.app .an .bar2 i { display: block; height: 100%; border-radius: 3px; background: var(--accent, var(--cpu)); transition: width 0.8s ease; }
+.app .an .bar2 i { display: block; height: 100%; border-radius: 3px; background: var(--accent, var(--cpu)); transition: width 0.25s ease-out; }
 .app .av { font-size: 20px; font-weight: 750; white-space: nowrap; text-align: right; min-width: 92px; font-feature-settings: "tnum" 1; }
 .app .av small { display: block; font-size: 14px; color: var(--text-3); font-weight: 650; }
 .segbar { display: flex; height: 18px; border-radius: 9px; overflow: hidden; background: var(--track); }
-.segbar i { display: block; height: 100%; transition: width 0.8s ease; }
+.segbar i { display: block; height: 100%; transition: width 0.25s ease-out; }
 .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; margin-top: 10px; }
 .legend div { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
 .legend div b { margin-left: auto; color: var(--text); }
@@ -485,7 +485,7 @@ body.day #ctl-pause { color: #fff; }
 .ctl-int button { padding: 9px 14px; font-size: 19px; font-weight: 700; }
 .ctl-int button.on { background: var(--text) !important; color: var(--bg, #fff); }
 body.day .ctl-int button.on { color: #fff; }
-#card.paused .progress div { width: 100% !important; opacity: 0.25; }
+#card.paused .progress div { transform: none !important; opacity: 0.25; }
 #card.paused .dots::before { content: "❚❚"; font-size: 12px; font-weight: 800; color: var(--text-3); margin-right: 4px; letter-spacing: -2px; line-height: 8px; }
 
 /* ===================== Tappable items (QR) ===================== */
@@ -537,6 +537,24 @@ body.day .ctl-int button.on { color: #fff; }
 body.night .sk .sp { background: transparent; color: #4cd964; box-shadow: inset 0 0 0 2px #4cd964; }
 
 /* ===================== Exchange rate ===================== */
+/* Stocks */
+body.day { --stk-up: #1a8f43; --stk-down: #d93a3f; }
+body.night { --stk-up: #4cd964; --stk-down: #ff6b6b; }
+.stocks { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.stk { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 9px 0;
+       border-bottom: 1px solid var(--line, rgba(127,127,127,.18)); flex: 1; min-height: 0; max-height: 98px; }
+.stk:last-of-type { border-bottom: 0; }
+.stk-id { min-width: 0; }
+.stk-id b { display: block; font-family: var(--font-round); font-size: 30px; font-weight: 750; letter-spacing: -0.01em; line-height: 1.05; }
+.stk-id span { display: block; font-size: 16px; font-weight: 650; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.stk-spark { width: 100%; height: 46px; display: block; color: var(--text-2); }
+.stk-px { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.stk-px b { font-family: var(--font-round); font-size: 30px; font-weight: 700; letter-spacing: -0.01em; line-height: 1; font-variant-numeric: tabular-nums; }
+.stk-ch { font-size: 16px; font-weight: 750; padding: 3px 9px; border-radius: 999px; background: rgba(127,127,127,.18); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.stk-ch.up { background: var(--stk-up); color: #fff; } .stk-ch.down { background: var(--stk-down); color: #fff; }
+.stk-foot { font-size: 15px; font-weight: 650; color: var(--text-3); margin-top: auto; padding-top: 6px; display: flex; align-items: center; gap: 6px; }
+.stk-foot .live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--live); animation: stkpulse 2s ease-in-out infinite; }
+@keyframes stkpulse { 50% { opacity: .35; } }
 .fx { display: flex; flex-direction: column; flex: 1; padding-top: 4px; min-height: 0; }
 .fx-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .fx-rate small { display: block; font-size: 19px; font-weight: 700; color: var(--text-3); }
@@ -685,6 +703,10 @@ body.compact.claude #t-net .spark { height: 22px; }
 body.compact #t-claude .value { font-size: 34px; margin-top: 2px; }
 body.compact #t-claude .sub { grid-column: 1 / -1; font-size: 13px; text-align: left; padding-bottom: 0; margin-top: 1px; align-self: start; }
 body.compact #t-claude .bar { grid-column: 1 / -1; height: 6px; margin-top: 5px; }
+.cl-lim { margin: 2px 0 10px; }
+.cl-lim .kvr { display: flex; justify-content: space-between; align-items: baseline; font-size: 17px; margin-bottom: 5px; }
+.cl-lim .kvr b { font-weight: 700; }
+.cl-lim .kvr span { color: var(--text-2); font-weight: 600; font-size: 15px; }
 .cl-days { display: flex; align-items: flex-end; gap: 8px; height: 92px; }
 .cl-days div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
 .cl-days i { display: block; width: 100%; border-radius: 6px 6px 3px 3px; background: var(--claude); min-height: 3px; }
@@ -710,3 +732,11 @@ body.screen-off #screen-off { opacity: 1; pointer-events: auto; }
 .qr-actions .btn2 { display: inline-flex; align-items: center; gap: 9px; }
 .qr-actions .btn2 svg { width: 22px; height: 22px; }
 .qr-actions .note2 { font-size: 16px; }
+
+/* ---------- System monitor detail views as carousel cards (sheets.js renderCard) ---------- */
+.dcard { position: absolute; transform-origin: 0 0; pointer-events: none; }
+.dcard .sheet-body { height: 100%; padding: 0; }
+.dcard .sheet-body.narrow { grid-template-columns: 1fr; }
+.dcard .sheet-body.narrow > .col ~ .col { display: none; }
+.dcard .dk-main { flex: 1; min-height: 0; }
+.dcard button { display: none; }

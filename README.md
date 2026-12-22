@@ -4,7 +4,7 @@
 
 **Agent desk customization:** Claude Code, Codex and DeepSeek activity, attention alerts and recent results. [Build and setup](docs/agent-desk.md).
 
-Turns an Android tablet into a live info screen that sits under or beside your Mac. A small menu bar app on the Mac does all the work; the tablet just shows the page.
+Turns an Android tablet into a live info screen that sits under or beside your Mac. A small menu bar app on the Mac does all the work; the tablet just shows the page. There are also Windows and Linux versions (beta) with a system tray icon; see [Windows and Linux](#windows-and-linux).
 
 - **Left side:** live Mac metrics: CPU, GPU, memory, disk (capacity + I/O), network throughput and periodic speed tests. They take the left half, or the left quarter with *Compact metrics* on.
 - **Right side:** a big clock with a weather glance, plus a card carousel: weather, live scores with TV networks, headlines, YouTube uploads, anime countdowns, Bluesky posts, Steam wishlist releases, deals, achievements and news, exchange rates, a kanji of the hour, rain radar and Slickdeals.
@@ -23,6 +23,30 @@ Everything is set up in a local web page on the Mac (the manager). No accounts a
 
 Get the **Matchbox-Dashboard-…-macOS.zip** file from the [latest release](https://github.com/taxfraud311/matchbox-dashboard/releases/latest). The release notes walk through the first launch: the app isn't notarized, so macOS asks you to allow it once under **System Settings › Privacy & Security**. Then follow *Tablet setup* below. Building from source is only needed if you want to change it.
 
+## Windows and Linux
+
+The Windows and Linux versions run the same server, display and manager as the Mac app, with a system tray icon in place of the menu bar icon. Download from the [latest release](https://github.com/taxfraud311/matchbox-dashboard/releases/latest):
+
+| File | For |
+|---|---|
+| `Matchbox-Dashboard-…-Windows-x64.zip` | Windows 10 (1809+) and 11 on Intel/AMD |
+| `Matchbox-Dashboard-…-Windows-arm64.zip` | Windows 11 on Arm |
+| `Matchbox-Dashboard-…-Linux-x64.tar.gz` | 64-bit Linux desktops (glibc) |
+| `Matchbox-Dashboard-…-Linux-arm64.tar.gz` | Arm64 Linux, e.g. Raspberry Pi OS 64-bit |
+
+Each is a single program with nothing else to install. **Windows:** unzip, move `MatchboxDashboard.exe` somewhere permanent and run it. It isn't code-signed, so SmartScreen asks once (**More info › Run anyway**). Allow it through the firewall if tablets will use Wi‑Fi. Install adb with `winget install Google.PlatformTools`; it's picked up without a restart. **Linux:** unpack and run `./install.sh` (installs to `~/.local/bin` with an app menu entry), or run `./MatchboxDashboard` directly. Install adb from your distribution (`sudo apt install adb`). On GNOME the tray icon needs the *AppIndicator and KStatusNotifierItem Support* extension; without a desktop session it runs headless. Either way the manager opens in your browser at **http://localhost:8787/manager/** on first start.
+
+What differs from the Mac app:
+
+- Speed tests use Cloudflare's speed test (speed.cloudflare.com) instead of macOS `networkQuality`.
+- The Mac's San Francisco font, app icons in the detail lists, and per-app network use aren't available.
+- On Windows the load figure is an estimate (Windows has no load average). GPU load comes from Windows performance counters; on Linux from `gpu_busy_percent` (AMD) or `nvidia-smi`.
+- Sleep, lock and screen-saver notices come from Windows power and session events, or on Linux from systemd-logind and the desktop's screen saver over D-Bus.
+- The Claude tile reads Claude Code's logs the same way. *Connect* points Claude Code's status line at the program itself (`MatchboxDashboard --claude-statusline`), and *Disconnect* restores your previous setting.
+- Settings live in `%APPDATA%\Plinth` (Windows) or `~/.config/Plinth` (Linux). Updates install from the tray menu, checked against GitHub's SHA-256 checksum.
+
+To build them yourself on a Mac with the .NET 10 SDK: `./scripts/build-desktop.sh` after `./scripts/build.sh` has built the APK. The source is in `desktop/`.
+
 ## Pieces
 
 | Folder | What it is |
@@ -30,6 +54,7 @@ Get the **Matchbox-Dashboard-…-macOS.zip** file from the [latest release](http
 | `mac/` | **Matchbox Dashboard.app**, a Swift menu bar app. It samples metrics, proxies weather (Open‑Meteo), scores (ESPN) and RSS, and serves the display and manager on port 8787. It also runs `adb reverse` automatically so the tablet works over the USB cable. |
 | `web/display/` | The tablet dashboard, designed pixel-for-pixel for 1024×600. |
 | `web/manager/` | The manager at **http://localhost:8787/manager/**: live preview and every setting. It's only reachable from the Mac itself. |
+| `desktop/` | The Windows and Linux version: the same server in C# (.NET 10), with an Avalonia tray icon. |
 | `android/` | **MatchboxDashboard.apk**, a 20 KB fullscreen kiosk WebView for Android and Fire OS. It tries USB first, then a saved or Bonjour-discovered Wi‑Fi address. It keeps the screen on, lets the Mac set brightness, and relaunches after reboot. |
 
 ## Build
@@ -74,7 +99,7 @@ adb shell settings put secure accessibility_enabled 1
 
 - Over adb, the Mac only touches Amazon Fire tablets (model `KF…`) and devices you've chosen with **Use** in the manager. Phones, TV boxes and other Android devices connected to the Mac are left alone unless you turn on *Use any Android device*.
 - "Use the Mac's San Francisco font" streams `/System/Library/Fonts/SFNS*.ttf` from your Mac to your tablet. Apple's font license is written for Apple platforms, so switch it off if that matters to you. The tablet then falls back to its own font.
-- **Compact metrics** (manager › Display) stacks the Mac metrics in one narrow column on the left quarter of the screen, so the clock and cards get three quarters.
+- **Compact metrics** (manager › System Monitor) stacks the Mac metrics in one narrow column on the left quarter of the screen, so the clock and cards get three quarters.
 - **Day mode colors** (manager › Display) has three options:
   - *Match Wallpaper* (default) samples five regions of your current wallpaper (Aerials included) and turns them into a bright pastel gradient, re-checked every 15 s.
   - *Custom* builds the gradient around a color you pick.
@@ -95,9 +120,16 @@ adb shell settings put secure accessibility_enabled 1
 - **Radar:** RainViewer's rain radar looped over the last two hours on an OpenStreetMap base map, at the weather location or any place you choose. RainViewer's free tiles stop at zoom level 7.
 - **Slickdeals:** Frontpage and/or Popular deals plus up to 8 categories or searches. Slickdeals has no category feeds, so each category is a search.
 - **Tap any item for a QR code** (headlines, videos, games, posts, deals, achievements, kanji…) to open it on your phone, or tap **Open on Mac** to open it in the Mac's default browser. The Mac draws the code; scores link to ESPN's game page. The Mac only opens links the dashboard itself is showing, so nothing else on your network can make it open pages.
-- **Screen timeout** (manager › Display): *Always On* (default), *After Inactivity* (1 minute to 2 hours without a touch), or *With Screen Saver* (off while the Mac's screen saver runs; the lock screen alone doesn't count). Over USB the Mac switches the tablet's screen off right away and, in screen-saver mode, back on when the screen saver stops. Over Wi‑Fi the page goes black and the tablet's own screen timeout turns the panel off; press the power button to wake it.
-- **Claude tile** (manager › Display › Claude Code usage, off by default): context left in your most recent Claude Code session, tokens used today and this week, and a countdown to your weekly limit reset. Tap it for a 7-day chart, an estimate of the current 5-hour window, and the busiest sessions. It reads only the usage numbers from Claude Code's logs in `~/.claude` on the Mac, not the conversations. Plan limit percentages aren't stored on the Mac, and the Mac can't look up your reset time, so set the day and time from Claude's Settings › Usage. Chats in the Claude app's Chat tab aren't counted.
+- **Screen timeout** (manager › Display): *Always On* (default), *After Inactivity* (1 minute to 2 hours without a touch), or *With Mac Idle* (off while the Mac's screen saver runs, its displays sleep, or it sleeps or logs out; the lock screen alone doesn't count). Over USB the Mac switches the tablet's screen off right away and, in *With Mac Idle*, back on when the Mac is in use again. Matchbox Dashboard never keeps the Mac awake: it holds no sleep assertion, only opts out of App Nap so the tablet keeps getting answers. Over Wi‑Fi the page goes black and the tablet's own screen timeout turns the panel off; press the power button to wake it.
+- **Claude tile** (manager › System Monitor › Claude Code, off by default): pick what it shows: *Context Left* in your most recent Claude Code session, or how much of your plan's *5-Hour Limit* or *Weekly Limit* you've used. Tap it for both limits, a 7-day chart and the busiest sessions. Token counts come from Claude Code's logs in `~/.claude` (usage numbers only, not the conversations).
+  - Plan limits (Pro and Max) only reach the Mac through Claude Code's status line. **Connect** in the manager adds a small status line script that saves those numbers, plus the context window, to `~/Library/Application Support/Plinth` and then runs the status line you already had. **Disconnect** puts your settings back (a copy is kept as `~/.claude/settings.json.matchbox-backup`). The status line runs in the `claude` command in Terminal. Without it, a limit shows as 100% from the moment Claude Code reports you've hit it until it resets.
+  - Once connected, the weekly reset time comes from Claude Code. Otherwise set the day and time from Claude's Settings › Usage. Chats in the Claude app's Chat tab aren't counted.
+- **Stocks** (manager › Stocks): up to 8 stocks, ETFs, indexes or cryptocurrencies, four per card, each with today's price line against yesterday's close. Quotes from Yahoo Finance's public data refresh every 30 seconds while a market is open (exchanges may delay them 15–20 minutes) and every 15 minutes otherwise. Tap a line for its Yahoo Finance page.
+- **Tablet as a webcam** (manager › Camera, tablet app 1.5+): streams the tablet's front or back camera to the Mac over the USB cable as MJPEG at `http://127.0.0.1:8787/camera.mjpg`, with a full-window view at `/camera/`. To use it in FaceTime, Zoom or Meet, add `/camera/` to OBS Studio as a Browser Source and start OBS Virtual Camera (macOS only lists signed camera extensions as cameras). The camera runs only while an app on the Mac is watching, the tablet shows a red “Camera on” badge for that time, and the stream is never offered to the network. On the tablet, only adb can open the camera socket, not other apps.
 - **Updates:** the Mac app checks this repository's GitHub releases when it opens and every 6 hours (manager › Updates; can be switched off). When a newer version is out, the manager shows a banner and the tablet shows a note, each dismissable until the next version. **Install and Relaunch** (manager, or **Install Update…** in the menu bar) downloads the release and checks it against GitHub's SHA-256 checksum, the bundle ID, the version number and the code signature. It then swaps the app in place and reopens it. A tablet on USB gets the new tablet app automatically if the update includes one. The manager's sidebar always shows the installed version. Updating from 1.2.0 or earlier needs one manual download, since those versions have no updater.
+- **Detail cards** (manager › All Cards › System monitor details, off by default): add the CPU, GPU, memory, disk, network or Claude Code detail view (the screen you get by tapping a tile) to the card rotation. Each stays live while it's on screen and opens the full view when tapped. They need the Mac, so they sit out while it's asleep or away.
+- **Manager layout:** the sidebar follows the tablet's screen: *System Monitor* for the tiles on the left, *Cards* for the carousel on the right (turn a card off under *All Cards* and its settings page is hidden), plus general and app settings.
+- **Staying connected over USB:** while plugged into a computer, the tablet app keeps the tablet's processor (not its screen) awake, so a locked tablet doesn't drop its USB link. The Mac reconnects a tablet adb reports as offline, and runs adb without Wi‑Fi device discovery, which crashes adb 37 on some networks (turn it back on under manager › Connection if you use wireless debugging auto-connect).
 - **Long-press the card** to pause or resume the carousel, step through cards, or set the time per card (6–60 s). Pausing is remembered on the tablet; the time per card is saved to the Mac.
 - **Disk:** the tile takes turns showing each connected drive (6 s each). Tap it to see what's using the space: a folder list and a WinDirStat-style treemap you can drill into. The first scan of a drive takes from seconds to a few minutes and is redone after 6 hours (or on *Rescan*). On the startup disk, macOS may ask about Desktop, Documents and Downloads. Without Full Disk Access, other apps' containers and a few protected folders are skipped and shown as *Not measured*.
 - Thumbnails and cover art are fetched by the Mac (`/img`, allow-listed hosts only), so they show up on a USB-only tablet.
@@ -112,6 +144,8 @@ adb shell settings put secure accessibility_enabled 1
   - Long-press the top-left corner for 2 s for the tablet's connection settings.
 - The screen stays on whenever the display is open: the window flag, the view flag, and the flag again on resume.
 - If the tablet is in front but hasn't fetched data for 60 s, the Mac rebuilds the USB forward and restarts the display.
+- The Mac answers the tablet's once-a-second poll on its own lane, so slow requests (thumbnails, radar tiles, detail sheets) can't hold it up. Connections that stall are closed after 20 s, the server restarts itself if the network stack drops it (and after every wake), and the tablet reloads its page every 12 hours to clear memory buildup.
+- If the Mac announced sleep or logout but is still running a minute or two later (a cancelled logout, a missed wake), it goes back to awake on its own, so the tablet doesn't stay on "Mac is asleep".
 - If adb restarts (Android Studio, other tools), Matchbox Dashboard notices the new transport id and recreates the USB forward. The tablet reloads the page if it stops getting data.
 - Settings live in `~/Library/Application Support/Plinth/config.json` (the folder kept its original name when the app was renamed from Plinth, so existing settings carry over).
 - `http://localhost:8787/display/?theme=night` previews either theme in a browser. Tapping the card on the tablet skips to the next one.

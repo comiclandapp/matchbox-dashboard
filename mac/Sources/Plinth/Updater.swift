@@ -38,7 +38,11 @@ final class Updater {
     /// The tablet app version bundled with this build (set by scripts/build.sh).
     static var bundledTabletVersion: String? { Bundle.main.object(forInfoDictionaryKey: "PlinthTabletVersion") as? String }
 
-    var autoCheck: Bool { Bundle.main.bundleIdentifier != "com.plinth.agents.mac" && ConfigStore.shared.bool("updates.check", true) }
+    /// The ComicLand fork is built from source; upstream releases would replace it, so it never offers them.
+    /// Pick up upstream changes by merging upstream/main and rebuilding instead.
+    static var isSourceBuild: Bool { Bundle.main.bundleIdentifier == "com.plinth.agents.mac" }
+
+    var autoCheck: Bool { !Updater.isSourceBuild && ConfigStore.shared.bool("updates.check", true) }
 
     func start() {
         // First look shortly after launch, then every 6 hours. GitHub allows 60 unauthenticated calls an hour.
@@ -52,6 +56,7 @@ final class Updater {
     // MARK: State
 
     var available: Release? {
+        if Updater.isSourceBuild { return nil }
         lock.lock(); defer { lock.unlock() }
         guard let l = latest, Updater.isNewer(l.version, than: Updater.current) else { return nil }
         return l
@@ -61,7 +66,7 @@ final class Updater {
     /// Why this copy can't replace itself, if it can't.
     var cantInstallReason: String? {
         let path = Bundle.main.bundlePath
-        if Bundle.main.bundleIdentifier == "com.plinth.agents.mac" { return "This custom agent dashboard uses source builds; upstream releases would replace your changes." }
+        if Updater.isSourceBuild { return "This custom agent dashboard uses source builds; upstream releases would replace your changes." }
         guard path.hasSuffix(".app") else { return "This copy isn’t running from an app bundle." }
         if (try? URL(fileURLWithPath: path).resourceValues(forKeys: [.volumeIsReadOnlyKey]).volumeIsReadOnly) == true {
             return "The app is on a read-only disk. Move it to Applications first."

@@ -11,3 +11,6 @@ __pycache__/
 
 .trail/cache/
 graft/.cache/
+desktop/bin/
+desktop/obj/
+desktop/bundle/

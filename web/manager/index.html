@@ -22,7 +22,10 @@
       <a href="#display"><span class="nico" style="background:#5e5ce6">􀏞</span>Display</a>
       <a href="#weather"><span class="nico" style="background:#32ade6">􀇕</span>Weather</a>
       <a href="#worldclock"><span class="nico" style="background:#8e8e93"></span>World Clock</a>
-      <a href="#network"><span class="nico" style="background:#30d158">􀤆</span>Network</a>
+      <a href="#camera"><span class="nico" style="background:#d7263d">●</span>Camera</a>
+      <div class="nav-h">System Monitor</div>
+      <a href="#monitor"><span class="nico" style="background:#ff375f"></span>System Monitor</a>
+      <div class="nav-h">App</div>
       <a href="#updates"><span class="nico" style="background:#007aff"></span>Updates<span class="nav-badge" id="nav-upd" hidden>1</span></a>
       <a href="#connection"><span class="nico" style="background:#8e8e93">􀉣</span>Connection</a>
     </nav>
@@ -37,7 +40,6 @@
       <button class="btn primary" data-upd="install">Install and Relaunch</button>
       <button class="upd-x" id="upd-dismiss" aria-label="Dismiss" title="Hide until the next version">×</button>
     </div>
-    <!-- Tablet / status -->
     <section id="tablet">
       <h1>Tablet</h1>
       <div class="preview-wrap glass">
@@ -63,13 +65,11 @@
       </div>
     </section>
 
-    <!-- Display -->
     <section id="display">
       <h1>Display</h1>
       <div class="group">
         <div class="row"><div class="lbl">Appearance<div class="hint">Night mode is an ultra high-contrast black theme</div></div>
           <div class="seg" data-key="theme"><button data-v="auto">Automatic</button><button data-v="day">Day</button><button data-v="night">Night</button></div></div>
-        <div class="row"><div class="lbl">Compact metrics<div class="hint">Mac metrics take the left quarter of the screen instead of half.</div></div><label class="switch"><input type="checkbox" data-key="compact"><i></i></label></div>
         <div class="row"><div class="lbl">24-hour clock</div><label class="switch"><input type="checkbox" data-key="clock24h"><i></i></label></div>
         <div class="row"><div class="lbl">Use the Mac’s San Francisco font<div class="hint">Streams SF Pro from this Mac to the tablet. Turn off to use the tablet’s own font.</div></div><label class="switch"><input type="checkbox" data-key="useMacFont"><i></i></label></div>
       </div>
@@ -101,23 +101,14 @@
       <h2>Screen timeout</h2>
       <div class="group">
         <div class="row"><div class="lbl">Tablet screen<div class="hint">Over USB the Mac switches the screen off right away. Over Wi‑Fi the page goes black and the tablet’s own screen timeout turns it off.</div></div>
-          <div class="seg" data-key="screen.mode"><button data-v="always">Always On</button><button data-v="timeout">After Inactivity</button><button data-v="screensaver">With Screen Saver</button></div></div>
+          <div class="seg" data-key="screen.mode"><button data-v="always">Always On</button><button data-v="timeout">After Inactivity</button><button data-v="screensaver">With Mac Idle</button></div></div>
         <div class="row dep" data-dep="screen.mode=timeout"><div class="lbl">Turn off after<div class="hint">Minutes without a touch. Press the tablet’s power button to wake it.</div></div>
           <select class="field" data-key="screen.timeoutMinutes" data-num style="width:150px">
             <option value="1">1 minute</option><option value="2">2 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option>
             <option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option></select></div>
-        <div class="row dep" data-dep="screen.mode=screensaver"><div class="lbl">Follows the Mac’s screen saver<div class="hint">The screen turns off when the screen saver starts and back on when it stops (over USB). The lock screen alone doesn’t turn it off.</div></div></div>
+        <div class="row dep" data-dep="screen.mode=screensaver"><div class="lbl">Follows the Mac<div class="hint">The screen turns off when the Mac’s screen saver starts, its displays go to sleep, or the Mac sleeps or logs out, and back on when the Mac is in use again (over USB). The lock screen alone doesn’t turn it off.</div></div></div>
       </div>
 
-      <h2>Claude Code usage</h2>
-      <div class="group">
-        <div class="row"><div class="lbl">Show Claude tile<div class="hint">Adds a metrics tile with context left in your latest Claude Code session, tokens used today and this week, and the time to your weekly reset. Read from Claude Code’s logs on this Mac.</div></div><label class="switch"><input type="checkbox" data-key="claude.enabled"><i></i></label></div>
-        <div class="row"><div class="lbl">Weekly limit resets<div class="hint">Claude shows the day and time under Settings › Usage. The Mac has no way to look it up.</div></div>
-          <select class="field" data-key="claude.resetDay" data-num style="width:150px">
-            <option value="-1">Not set</option><option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option>
-            <option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option></select>
-          <input type="time" class="field" data-key="claude.resetTime" data-lazy style="width:130px"></div>
-      </div>
     </section>
 
     <section id="agents">
@@ -131,7 +122,6 @@
       </div>
     </section>
 
-    <!-- Weather -->
     <section id="weather">
       <h1>Weather</h1>
       <div class="group">
@@ -143,7 +133,6 @@
       </div>
     </section>
 
-    <!-- World clock -->
     <section id="worldclock">
       <h1>World Clock</h1>
       <div class="group">
@@ -154,7 +143,73 @@
       <div class="group" id="wc-list"></div>
     </section>
 
-    <!-- Sports -->
+    <section id="camera">
+      <h1>Camera</h1>
+      <div class="group">
+        <div class="row"><div class="lbl">Use the tablet as a webcam<div class="hint">Over the USB cable only. The tablet’s camera turns on only while an app on this Mac is watching, and the tablet shows a red “Camera on” badge the whole time.</div></div><label class="switch"><input type="checkbox" data-key="camera.enabled"><i></i></label></div>
+        <div class="row dep" data-dep="camera.enabled=true"><div class="lbl">Status<div class="hint" id="cam-hint"></div></div><div class="val" id="cam-status">–</div></div>
+        <div class="row dep" data-dep="camera.enabled=true"><div class="lbl">Camera</div>
+          <div class="seg" data-key="camera.facing"><button data-v="front">Front</button><button data-v="back">Back</button></div></div>
+        <div class="row dep" data-dep="camera.enabled=true"><div class="lbl">Resolution<div class="hint">The Fire 7’s cameras are 2 megapixels, so 720p is about as sharp as they get</div></div>
+          <select class="field" data-key="camera.size" style="width:180px">
+            <option value="640x480">640 × 480</option><option value="1024x576">1024 × 576</option><option value="1280x720">1280 × 720 (720p)</option>
+            <option value="1600x896">1600 × 896</option><option value="1600x1200">1600 × 1200 (4:3)</option></select></div>
+        <div class="row dep" data-dep="camera.enabled=true"><div class="lbl">Frame rate<div class="hint">Higher rates use more of the tablet’s processor</div></div>
+          <select class="field" data-key="camera.fps" data-num style="width:180px">
+            <option value="10">10 fps</option><option value="15">15 fps</option><option value="24">24 fps</option><option value="30">30 fps</option></select></div>
+        <div class="row dep" data-dep="camera.enabled=true"><div class="lbl">Picture quality</div>
+          <div class="slider"><input type="range" min="40" max="95" step="5" data-key="camera.quality" data-num><span class="out" data-out="camera.quality" data-suffix="%"></span></div></div>
+        <div class="row dep actions" data-dep="camera.enabled=true">
+          <button class="btn primary" id="cam-preview-btn">Show Preview</button>
+          <a class="btn" id="cam-open" href="/camera/" target="_blank">Open Camera Window</a>
+          <button class="btn" id="cam-copy">Copy Stream Address</button>
+        </div>
+        <div class="cam-preview dep" data-dep="camera.enabled=true" id="cam-preview" hidden><img id="cam-img" alt="Tablet camera preview"></div>
+      </div>
+      <details class="help glass">
+        <summary>Using it in FaceTime, Zoom, Meet and other video apps</summary>
+        <p>macOS only lets signed camera extensions appear as a camera, so the tablet reaches video apps through OBS Studio’s free virtual camera:</p>
+        <ol>
+          <li>Install <a href="https://obsproject.com" target="_blank">OBS Studio</a> and open it.</li>
+          <li>Under <b>Sources</b>, click <b>+</b> › <b>Browser</b>. Set the URL to <code id="cam-page-url">http://127.0.0.1:8787/camera/</code>, width <b>1280</b>, height <b>720</b>, and tick <b>Shutdown source when not visible</b> (so the tablet camera turns off when OBS isn’t showing it).</li>
+          <li>Click <b>Start Virtual Camera</b>, then choose <b>OBS Virtual Camera</b> as the camera in your video app.</li>
+        </ol>
+        <p>Apps that take a network stream (OBS Media Source, VLC, ffmpeg) can use <code id="cam-stream-url">http://127.0.0.1:8787/camera.mjpg</code> directly. Add <code>?facing=back</code>, <code>?size=640x480</code> or <code>?fps=30</code> to override the settings above, or <code>/camera/?mirror=1</code> for a mirrored picture. The stream is only available to apps on this Mac.</p>
+      </details>
+    </section>
+
+    <!-- System monitor: the tiles on the left of the tablet -->
+    <section id="monitor">
+      <h1>System Monitor</h1>
+      <p class="intro">The live tiles on the left of the tablet: CPU, GPU, memory, disk, network and Claude Code. Tap a tile on the tablet for its detail view.</p>
+      <div class="group">
+        <div class="row"><div class="lbl">Compact metrics<div class="hint">Mac metrics take the left quarter of the screen instead of half, giving the clock and cards more room</div></div><label class="switch"><input type="checkbox" data-key="compact"><i></i></label></div>
+      </div>
+      <h2>Claude Code</h2>
+      <div class="group">
+        <div class="row"><div class="lbl">Show Claude tile<div class="hint">Adds a metrics tile for Claude Code on this Mac. Tap it on the tablet for tokens by day, session and model.</div></div><label class="switch"><input type="checkbox" data-key="claude.enabled"><i></i></label></div>
+        <div class="row"><div class="lbl">Tile shows<div class="hint">Context left in your latest session, or how much of your plan’s 5-hour or weekly limit you’ve used.</div></div>
+          <div class="seg" data-key="claude.tile"><button data-v="context">Context Left</button><button data-v="fiveHour">5-Hour Limit</button><button data-v="weekly">Weekly Limit</button></div></div>
+        <div class="row"><div class="lbl">Plan limits from Claude Code<div class="hint" id="cl-bridge-hint">Claude Code gives its status line your Pro or Max plan’s 5-hour and weekly usage. Connect adds a small status line script that saves those numbers for the dashboard and still runs the status line you already have. Disconnect puts it back.</div></div>
+          <button class="btn" id="cl-bridge">Connect</button></div>
+        <div class="row"><div class="lbl">Weekly limit resets<div class="hint">Filled in from Claude Code once connected and it has reported your limits. Otherwise set it from Claude’s Settings › Usage.</div></div>
+          <select class="field" data-key="claude.resetDay" data-num style="width:150px">
+            <option value="-1">Not set</option><option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option>
+            <option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option></select>
+          <input type="time" class="field" data-key="claude.resetTime" data-lazy style="width:130px"></div>
+      </div>
+      <h2>Network</h2>
+      <div class="group">
+        <div class="row"><div class="lbl">Live throughput<div class="hint">Measured on your Mac’s primary interface. Tap the Network tile on the tablet for apps using the network.</div></div><div class="val" id="net-live">–</div></div>
+        <div class="row"><div class="lbl">Last speed test<div class="hint" id="st-when"></div></div><div class="val" id="st-result">–</div></div>
+        <div class="row"><div class="lbl">Run speed tests automatically<div class="hint">Uses macOS networkQuality — each run uses some bandwidth</div></div><label class="switch"><input type="checkbox" data-key="speedTest.enabled"><i></i></label></div>
+        <div class="row"><div class="lbl">Every</div>
+          <div class="slider"><input type="range" min="15" max="360" step="15" data-key="speedTest.intervalMinutes" data-num><span class="out" data-out="speedTest.intervalMinutes" data-suffix=" min"></span></div></div>
+        <div class="row actions"><button class="btn" data-action="speedtest">Run Speed Test Now</button></div>
+      </div>
+    </section>
+
+
     <section id="sports" class="retired">
       <h1>Sports</h1>
       <div class="group">
@@ -170,7 +225,6 @@
       <p class="foot">Scores and TV networks come from ESPN’s public scoreboard and refresh every 30 seconds while games are live.</p>
     </section>
 
-    <!-- Headlines -->
     <section id="news" class="retired">
       <h1>Headlines</h1>
       <div class="group" id="feeds"></div>
@@ -186,7 +240,6 @@
       </div>
     </section>
 
-    <!-- YouTube -->
     <section id="youtube" class="retired">
       <h1>YouTube</h1>
       <div class="group">
@@ -218,7 +271,6 @@
       <p class="foot">ComicLand Workspace reads each channel’s public upload feed, so no Google sign-in is needed. The newest uploads across all channels are shown first.</p>
     </section>
 
-    <!-- Anime -->
     <section id="anime" class="retired">
       <h1>Anime</h1>
       <div class="group">
@@ -235,7 +287,6 @@
       <p class="foot">Schedules come from AniList’s public API. Shows streaming on Crunchyroll are marked in orange.</p>
     </section>
 
-    <!-- Bluesky -->
     <section id="bluesky" class="retired">
       <h1>Bluesky</h1>
       <div class="group">
@@ -251,7 +302,6 @@
       <p class="foot">Shows the newest posts from these accounts (no replies). Bluesky posts are public, so no sign-in is needed. Add your own handle to see your posts.</p>
     </section>
 
-    <!-- Steam -->
     <section id="steam" class="retired">
       <h1>Steam</h1>
       <div class="group">
@@ -271,7 +321,19 @@
       <p class="foot">Your wishlist needs to be public: in Steam, open <b>Profile › Edit Profile › Privacy Settings</b> and set <b>Game details</b> to Public. Release dates and prices come from the Steam store and refresh every 30 minutes.</p>
     </section>
 
-    <!-- Exchange rates -->
+    <section id="stocks" class="retired">
+      <h1>Stocks</h1>
+      <div class="group">
+        <div class="row"><div class="lbl">Add a symbol<div class="hint">Company name or ticker: stocks, ETFs, indexes (S&amp;P 500, Nikkei 225…), crypto (BTC-USD) or currencies.</div></div>
+          <input type="text" class="field" id="stk-q" placeholder="Apple, NVDA, ^GSPC…" style="width:220px"><button class="btn primary" id="stk-search">Search</button></div>
+        <div id="stk-results"></div>
+        <div class="row note err" data-err="stocks" hidden></div>
+      </div>
+      <h2>Your symbols (up to 8, four per card)</h2>
+      <div class="group" id="stk-list"></div>
+      <p class="foot">Quotes from Yahoo Finance, updated every 30 seconds while a market is open (exchanges may delay quotes by up to 15–20 minutes) and every 15 minutes otherwise. Each line shows today’s price movement against yesterday’s close.</p>
+    </section>
+
     <section id="exchange" class="retired">
       <h1>Exchange Rates</h1>
       <div class="group">
@@ -285,7 +347,6 @@
       <p class="foot">Reference rates from the European Central Bank (via Frankfurter), published each business day around 4 PM Central European Time. Each pair gets its own card with a 30-day chart.</p>
     </section>
 
-    <!-- Kanji -->
     <section id="kanji" class="retired">
       <h1>Kanji</h1>
       <div class="group">
@@ -302,7 +363,6 @@
       <p class="foot">Kanji data from kanjiapi.dev (KANJIDIC and JMdict); stroke order from KanjiVG. Tap the card on the tablet for a QR code to the full entry on Jisho.</p>
     </section>
 
-    <!-- Radar -->
     <section id="radar" class="retired">
       <h1>Radar</h1>
       <div class="group">
@@ -316,7 +376,6 @@
       <p class="foot">Live precipitation from RainViewer, updated every 10 minutes and looped over the last two hours. RainViewer’s free maps go up to zoom level 7 (about a 150-mile-wide view on the tablet).</p>
     </section>
 
-    <!-- Slickdeals -->
     <section id="slickdeals" class="retired">
       <h1>Slickdeals</h1>
       <div class="group">
@@ -334,20 +393,6 @@
       <p class="foot">Each category is a Slickdeals search, newest deals first. Checked every 10 minutes.</p>
     </section>
 
-    <!-- Network -->
-    <section id="network">
-      <h1>Network</h1>
-      <div class="group">
-        <div class="row"><div class="lbl">Live throughput<div class="hint">Measured on your Mac’s primary interface</div></div><div class="val" id="net-live">–</div></div>
-        <div class="row"><div class="lbl">Last speed test<div class="hint" id="st-when"></div></div><div class="val" id="st-result">–</div></div>
-        <div class="row"><div class="lbl">Run speed tests automatically<div class="hint">Uses macOS networkQuality — each run uses some bandwidth</div></div><label class="switch"><input type="checkbox" data-key="speedTest.enabled"><i></i></label></div>
-        <div class="row"><div class="lbl">Every</div>
-          <div class="slider"><input type="range" min="15" max="360" step="15" data-key="speedTest.intervalMinutes" data-num><span class="out" data-out="speedTest.intervalMinutes" data-suffix=" min"></span></div></div>
-        <div class="row actions"><button class="btn" data-action="speedtest">Run Speed Test Now</button><button class="btn" data-action="refresh">Refresh Weather, Scores &amp; News</button></div>
-      </div>
-    </section>
-
-    <!-- Connection -->
     <section id="updates">
       <h1>Updates</h1>
       <div class="group">
@@ -371,6 +416,7 @@
         <div class="row"><div class="lbl">Set up USB automatically<div class="hint">Runs <code>adb reverse</code> so the tablet reaches this Mac over the cable</div></div><label class="switch"><input type="checkbox" data-key="adb.autoReverse"><i></i></label></div>
         <div class="row"><div class="lbl">Open the display when the tablet is plugged in</div><label class="switch"><input type="checkbox" data-key="adb.autoLaunch"><i></i></label></div>
         <div class="row"><div class="lbl">Use any Android device<div class="hint">Off = only Amazon Fire tablets and devices you’ve chosen are set up, so phones and TV boxes connected to this Mac are left alone</div></div><label class="switch"><input type="checkbox" data-key="adb.anyDevice"><i></i></label></div>
+        <div class="row"><div class="lbl">Find Wi-Fi debugging devices automatically<div class="hint">Lets adb auto-connect phones and TV boxes paired for wireless debugging. Off by default: adb 37 can crash while it searches on some networks, which drops the tablet’s USB connection. Takes effect the next time adb restarts.</div></div><label class="switch"><input type="checkbox" data-key="adb.mdns"><i></i></label></div>
         <div class="row"><div class="lbl">Allow tablets on Wi-Fi<div class="hint">Off = USB only. The manager is always restricted to this Mac.</div></div><label class="switch"><input type="checkbox" data-key="allowNetwork"><i></i></label></div>
         <div class="row"><div class="lbl">Port</div><input type="number" class="field small" data-key="port" data-num data-lazy min="1024" max="65535"></div>
         <div class="row"><div class="lbl">adb location<div class="hint" id="adb-found"></div></div><input type="text" class="field" data-key="adb.path" data-lazy placeholder="Auto-detect"></div>
