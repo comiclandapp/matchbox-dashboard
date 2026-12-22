@@ -30,8 +30,12 @@ struct BoardData: Decodable {
     let source: String
     let revision: String?
 
+    /// The full board (every card with its notes) passed 4 MiB on 2026-12-22 at ~1,150 cards and keeps growing.
+    /// Only active cards reach the tablet, so this only bounds what the Mac parses.
+    static let maxBytes = 32 * 1024 * 1024
+
     static func decode(_ data: Data) throws -> BoardData {
-        guard data.count <= 4 * 1024 * 1024 else { throw BoardError.invalid }
+        guard data.count <= maxBytes else { throw BoardError.tooLarge }
         let value = try JSONDecoder().decode(Self.self, from: data)
         let iso = ISO8601DateFormatter()
         iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
@@ -50,7 +54,7 @@ struct BoardData: Decodable {
     }
 }
 
-enum BoardError: Error { case invalid }
+enum BoardError: Error { case invalid, tooLarge }
 
 /// Fetches the authenticated canonical board on the Mac. No credential reaches the web API or WebView.
 final class TaskBoard: NSObject, URLSessionTaskDelegate {
@@ -113,7 +117,11 @@ final class TaskBoard: NSObject, URLSessionTaskDelegate {
                     self.lock.lock(); self.cache.removeValue(forKey: "error"); self.cache["checkedAt"] = now; self.lock.unlock(); return
                 }
                 guard http.statusCode == 200 else { self.fail("Board refresh failed (HTTP \(http.statusCode)). Showing the last loaded tasks."); return }
-                guard let data, let board = try? BoardData.decode(data) else { self.fail("Board returned invalid data. Showing the last loaded tasks."); return }
+                guard let data else { self.fail("Board returned invalid data. Showing the last loaded tasks."); return }
+                let board: BoardData
+                do { board = try BoardData.decode(data) } catch BoardError.tooLarge {
+                    self.fail("Board data is too large (\(data.count / 1_048_576) MB). Showing the last loaded tasks."); return
+                } catch { self.fail("Board returned invalid data. Showing the last loaded tasks."); return }
                 var result = board.payload; result["checkedAt"] = now; result["loading"] = false
                 self.etag = http.value(forHTTPHeaderField: "ETag")
                 self.lock.lock(); self.cache = result; self.lock.unlock()

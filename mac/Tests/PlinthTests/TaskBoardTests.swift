@@ -36,6 +36,17 @@ final class TaskBoardTests: XCTestCase {
         XCTAssertThrowsError(try BoardData.decode(export([card("1", "doing"), card("1", "blocked")])))
         XCTAssertThrowsError(try BoardData.decode(Data("{\"cards\":[]}".utf8)))
     }
+    func testBoardOverFourMegabytesStillDecodes() throws {
+        // 2,200 cards with 2 KB notes is ~4.8 MB, past the old 4 MiB cap the live board outgrew.
+        let data = try export((1...2200).map { card(String($0), "todo") })
+        XCTAssertGreaterThan(data.count, 4 * 1024 * 1024)
+        XCTAssertEqual(try BoardData.decode(data).cards.count, 2200)
+    }
+    func testOversizedBoardIsRejectedAsTooLarge() {
+        XCTAssertThrowsError(try BoardData.decode(Data(count: BoardData.maxBytes + 1))) { error in
+            guard case BoardError.tooLarge = error else { return XCTFail("expected tooLarge, got \(error)") }
+        }
+    }
     func testStatusAliasesMatchTheBoardWebsite() {
         XCTAssertEqual(BoardTask.bucket("in progress"), "doing")
         XCTAssertEqual(BoardTask.bucket("completed"), "done")
