@@ -64,4 +64,33 @@ final class TaskBoardTests: XCTestCase {
         try Data("Username: missing-password\n".utf8).write(to: file)
         XCTAssertNil(TaskBoard.credentials(at: file.path))
     }
+    func testCredentialsComeFromTheBoardSectionWhateverItsPosition() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: file) }
+        try Data("""
+        # === production tonyprod account ===
+        Username: prod-user
+        Password: prod-secret
+
+        # === board NAS login ===
+        # source: work/board-nas-login.txt
+        Username: board-user
+        Password: board-secret
+
+        # === dev admin password ===
+        Username: dev-user
+        Password: dev-secret
+        """.utf8).write(to: file)
+        XCTAssertEqual(TaskBoard.credentials(at: file.path)?.0, "board-user")
+        XCTAssertEqual(TaskBoard.credentials(at: file.path)?.1, "board-secret")
+    }
+    func testASectionedFileWithoutTheBoardSectionGivesNoLogin() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: file) }
+        try Data("# === production tonyprod account ===\nUsername: prod-user\nPassword: prod-secret\n".utf8).write(to: file)
+        XCTAssertNil(TaskBoard.credentials(at: file.path))
+        // The board section must hold both labels itself; the next section's password is not borrowed.
+        try Data("# === board NAS login ===\nUsername: board-user\n# === dev admin password ===\nPassword: dev-secret\n".utf8).write(to: file)
+        XCTAssertNil(TaskBoard.credentials(at: file.path))
+    }
 }

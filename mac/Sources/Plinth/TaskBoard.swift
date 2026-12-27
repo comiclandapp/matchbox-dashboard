@@ -86,13 +86,28 @@ final class TaskBoard: NSObject, URLSessionTaskDelegate {
         lock.lock(); cache["error"] = message; cache["loading"] = false; cache["checkedAt"] = Date().timeIntervalSince1970 * 1000; lock.unlock()
     }
 
+    /// Header of the board login inside the shared ~/.comicland/credentials.txt (one file holds every login since 2026-12-25).
+    static let boardSection = "# === board NAS login ==="
+    static let maxCredentialBytes = 256 * 1024
+
+    /// Reads the board login from the `boardSection` section of a sectioned credentials file, so other accounts' logins
+    /// are never sent to the board whatever their order. A sectioned file without that section yields nil rather than a
+    /// guess; a plain file with no `# === ` headers (the old single-login file) uses its first Username/Password pair.
     static func credentials(at path: String) -> (String, String)? {
         let expanded = (path as NSString).expandingTildeInPath
         guard let handle = FileHandle(forReadingAtPath: expanded) else { return nil }
         defer { try? handle.close() }
-        guard let data = try? handle.read(upToCount: 16385), data.count <= 16384,
+        guard let data = try? handle.read(upToCount: maxCredentialBytes + 1), data.count <= maxCredentialBytes,
               let content = String(data: data, encoding: .utf8) else { return nil }
-        let lines = content.components(separatedBy: .newlines)
+        let all = content.components(separatedBy: .newlines)
+        let isHeader = { (line: String) in line.hasPrefix("# === ") }
+        var lines = all[...]
+        if let start = all.firstIndex(where: { $0.trimmingCharacters(in: .whitespaces) == boardSection }) {
+            let body = all[(start + 1)...]
+            lines = body[..<(body.firstIndex(where: isHeader) ?? body.endIndex)]
+        } else if all.contains(where: isHeader) {
+            return nil
+        }
         guard let user = lines.first(where: { $0.hasPrefix("Username: ") })?.dropFirst(10), !user.isEmpty,
               let password = lines.first(where: { $0.hasPrefix("Password: ") })?.dropFirst(10), !password.isEmpty else { return nil }
         return (String(user), String(password))
