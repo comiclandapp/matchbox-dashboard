@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  var enabled = false, timer = null, busy = false, data = null, selected = "doing", lastError = "";
+  var enabled = false, timer = null, busy = false, data = null, selected = "doing", pinned = false, lastError = "";
   var groups = [["doing", "In progress"], ["review", "Review"], ["blocked", "Blocked"], ["todo", "To do"]];
   var labels = { doing: "In progress", review: "In review", blocked: "Blocked", todo: "To do", next: "Next", postponed: "Postponed" };
   function el(id) { return document.getElementById(id); }
@@ -20,6 +20,17 @@
       tabs.push([c.status, labels[c.status] || pretty(c.status)]);
     });
     return tabs;
+  }
+  // #1447: until someone taps a tab, show the first tab (in tab order) that has
+  // cards, so a board with nothing in progress opens on Review, Blocked or To do
+  // instead of an empty In progress. A tapped tab stays until the board is reopened.
+  function autoSelect(cards) {
+    if (pinned) return;
+    var tabs = tabsFor(cards);
+    for (var i = 0; i < tabs.length; i++) {
+      if (cards.some(function (c) { return c && c.status === tabs[i][0]; })) { selected = tabs[i][0]; return; }
+    }
+    selected = "doing";
   }
   // A scheduled row says when an agent may start. The Mac never acts on this;
   // it is the coordinator's state, shown so the desk can see why a task waits.
@@ -52,6 +63,7 @@
   function render() {
     if (!enabled) return;
     var counts = data && data.counts || {}, cards = data && data.cards || [];
+    autoSelect(cards);
     html("board-tabs", tabsFor(cards).map(function (g) {
       return '<button type="button" data-status="' + esc(g[0]) + '" aria-pressed="' + (selected === g[0]) + '">' + esc(g[1]) + '<b>' + (counts[g[0]] || 0) + '</b></button>';
     }).join(""));
@@ -90,7 +102,7 @@
     if (on === enabled) return;
     enabled = on; document.body.classList.toggle("board-mode", on); el("task-board").hidden = !on;
     if (window.PlinthCore && window.PlinthCore.sizeCanvases) setTimeout(window.PlinthCore.sizeCanvases, 60);
-    if (on) { render(); poll(); } else { clearTimeout(timer); }
+    if (on) { pinned = false; render(); poll(); } else { clearTimeout(timer); }
   }
   function detail(id) {
     var c = data && data.cards.filter(function (c) { return c.id === id; })[0];
@@ -101,7 +113,7 @@
       '<div class="board-notes">' + esc(c.notes || 'No notes yet.') + '</div><small>Latest board notes, limited to 1,800 characters. Full board: board.comicland.net</small></div>';
   }
   el("board-tabs").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-status]"); if (b) { selected = b.getAttribute("data-status"); render(); }
+    var b = e.target.closest("[data-status]"); if (b) { selected = b.getAttribute("data-status"); pinned = true; render(); }
   });
   el("board-tasks").addEventListener("click", function (e) {
     var b = e.target.closest("[data-task]");
