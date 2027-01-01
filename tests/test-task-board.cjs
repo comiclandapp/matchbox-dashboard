@@ -60,6 +60,44 @@ clickStatus('next');
 assert.match(nodes.get('board-tasks').innerHTML, /Legacy ready row/);
 board.enable(false);
 assert.equal(classes.has('board-mode'), false);
+// #1447: with nothing in progress the slide opens on the first tab that has cards
+// (doing -> review -> blocked -> todo), follows the cards until someone taps a tab,
+// and then keeps the tapped tab even when it is empty.
+function answer(cards) {
+  const r = requests[requests.length - 1];
+  const counts = {};
+  cards.forEach(function (c) { counts[c.status] = (counts[c.status] || 0) + 1; });
+  r.status = 200;
+  r.responseText = JSON.stringify({ total: 200, checkedAt: Date.now(), counts, cards });
+  r.onload();
+}
+function pressed() { return (nodes.get('board-tabs').innerHTML.match(/data-status="([^"]+)" aria-pressed="true"/) || [])[1]; }
+const todoOnly = [
+  { id: '20', title: 'Queued first', status: 'todo', owner: 'claude-macapp', platform: 'ios', branch: '-', notes: '' },
+  { id: '21', title: 'Queued second', status: 'todo', owner: 'codex', platform: 'ios', branch: '-', notes: '' }
+];
+board.enable(true);
+answer(todoOnly);
+assert.equal(pressed(), 'todo', 'an empty In progress falls back to the first tab with cards');
+assert.match(nodes.get('board-tasks').innerHTML, /Queued first/);
+assert.doesNotMatch(nodes.get('board-tasks').innerHTML, /No in progress tasks/);
+board.enable(false); board.enable(true);
+answer([{ id: '22', title: 'In review now', status: 'review', owner: 'codex', platform: 'ios', branch: '-', notes: '' }].concat(todoOnly));
+assert.equal(pressed(), 'review', 'review comes before todo in the fallback order');
+board.enable(false); board.enable(true);
+answer([{ id: '23', title: 'Started', status: 'doing', owner: 'codex', platform: 'ios', branch: '-', notes: '' }].concat(todoOnly));
+assert.equal(pressed(), 'doing', 'In progress stays the default when it has cards');
+board.enable(false); board.enable(true);
+answer(todoOnly);
+assert.equal(pressed(), 'todo');
+clickStatus('review');
+answer(todoOnly);
+assert.equal(pressed(), 'review', 'a tapped tab is kept even when empty');
+assert.match(nodes.get('board-tasks').innerHTML, /No in review tasks/);
+board.enable(false); board.enable(true);
+answer([]);
+assert.equal(pressed(), 'doing', 'an empty board shows In progress');
+board.enable(false);
 // The agent desk owns the left half of the stage; the task board sits under the clock in the right column.
 const page = fs.readFileSync('web/display/index.html', 'utf8');
 const stage = page.slice(page.indexOf('id="stage"'), page.indexOf('</main>'));
